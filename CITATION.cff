@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this code, data, or methodology, please cite this work as below."
+type: software
+title: "Open-quantum DNA circuits transduce thermodynamic, planetary, and cosmic time into somatic mutations"
+version: "1.0.0"
+date-released: "2026-12-26"
+authors:
+  - family-names: "Garcia"
+    given-names: "Nahuel Aquiles"
+    email: "gecorpinfo@gmail.com"
+    orcid: "https://orcid.org/0000-0001-6903-9972"
+    affiliation: "GECORP (Argentina) & Department of Clinical Biochemistry, Aalborg University Hospital (Denmark)"
+repository-code: "https://github.com/nahuelaquiles/dna-oqs-timeflow-clock"
+url: "https://github.com/nahuelaquiles/dna-oqs-timeflow-clock"
+license: MIT
+keywords:
+  - open quantum systems
+  - somatic mutagenesis
+  - SBS5
+  - DNA polymerase beta
+  - chiral-induced spin selectivity
+  - G-quadruplex
+  - DNA charge transport
+  - aging clock
+  - space radiobiology

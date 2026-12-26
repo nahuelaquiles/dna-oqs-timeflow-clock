@@ -1,0 +1,70 @@
+{
+  "inputs/cry1/CRY1_GRCh38_NC_000012_12_sense.fasta": {
+    "bytes": 109824,
+    "sha256": "0172b9461f7a247d8187b1825870f0fe07288919ae8113c5db86fd04a5c0ea47"
+  },
+  "inputs/cry1/NM_004075_5.json": {
+    "bytes": 3183,
+    "sha256": "46040ccc66e7ca43de2c2ac10f32c2436b00e59ad72fc0f10a83d463078cc4dd"
+  },
+  "inputs/cry1/NP_004066_1.json": {
+    "bytes": 738,
+    "sha256": "060ddfbd8f12a926ad940145fb13dd95fc24a70d4c2c719536bba32476d1d005"
+  },
+  "inputs/human_refseqgenes.json": {
+    "bytes": 101105,
+    "sha256": "d904a7b822c5ff549b2a9cd1bd0b8f578d54043b0b9839465d8b5de51a673053"
+  },
+  "inputs/ltee/m1_annotated_timecourse.txt.gz": {
+    "bytes": 1428858,
+    "sha256": "b5d4f905f7e0b67f313c383136881b8ea14d1adb2aab0214b6aaa939aa8f6786"
+  },
+  "inputs/ltee/m2_annotated_timecourse.txt.gz": {
+    "bytes": 1279207,
+    "sha256": "28338a6d925fade31ed9d72faf8f083c60000e44df49c7ce9fca61e8b8737950"
+  },
+  "inputs/ltee/m3_annotated_timecourse.txt.gz": {
+    "bytes": 1040224,
+    "sha256": "eda9780e19b0724fa7d4df92e43b077bade7f6d0c36ea1ee1a61f48cc3913284"
+  },
+  "inputs/ltee/m4_annotated_timecourse.txt.gz": {
+    "bytes": 1671580,
+    "sha256": "fd498ebca4e4079a1ad9ed3a3c68d1134a49d6a45a5dc0823bc6f2b80c39f3a0"
+  },
+  "inputs/ltee/m5_annotated_timecourse.txt.gz": {
+    "bytes": 310827,
+    "sha256": "5306699cdd5664d11e6edd5bccdda62539e5a397a5afcedd4f549ae562cc2611"
+  },
+  "inputs/ltee/m6_annotated_timecourse.txt.gz": {
+    "bytes": 205667,
+    "sha256": "896addf2975655e4821fa82816cdbc0297b4e24aafcafe069563dd49de28c19e"
+  },
+  "inputs/ltee/p1_annotated_timecourse.txt.gz": {
+    "bytes": 408287,
+    "sha256": "f6166d19162adf90a41aec44f26a1d31383e2a18d72e03b2f70e123b97255984"
+  },
+  "inputs/ltee/p2_annotated_timecourse.txt.gz": {
+    "bytes": 152904,
+    "sha256": "4c6ebd820978ca2647b6f315a2bb6dffefb099580e34091ec9546aa5464cb828"
+  },
+  "inputs/ltee/p3_annotated_timecourse.txt.gz": {
+    "bytes": 1938866,
+    "sha256": "a0d90633a43a6113f12998fdf3a34fead107f3fa2a8c2486e985424b9e7482de"
+  },
+  "inputs/ltee/p4_annotated_timecourse.txt.gz": {
+    "bytes": 179859,
+    "sha256": "1cb79765aeaaf0eb58aa53b2624e1ef366c18fbd9a9a2dd0efeb27303205278e"
+  },
+  "inputs/ltee/p5_annotated_timecourse.txt.gz": {
+    "bytes": 162323,
+    "sha256": "cfc7551de30cdf4f9656beec706f2d9572a867cf92572475f363f8b7b185690f"
+  },
+  "inputs/ltee/p6_annotated_timecourse.txt.gz": {
+    "bytes": 3571317,
+    "sha256": "c5581f51512a067d0e8876c16678d06cc8b527ee2d851abda04424b0d9e3dceb"
+  },
+  "inputs/rel606.json.gz": {
+    "bytes": 1295940,
+    "sha256": "aa8933142cf2e02d0c56124d3db793704cfb8fe807d9b5dd0759a3584258b594"
+  }
+}

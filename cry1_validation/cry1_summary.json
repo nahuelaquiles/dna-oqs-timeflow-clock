@@ -1,0 +1,66 @@
+{
+  "gene": "CRY1 (Homo sapiens, Entrez 1407, ENSG00000008405, UniProt Q16526)",
+  "refseq_genomic": "NC_000012.12:106991364-107093857 (-)",
+  "refseq_mrna": "NM_004075.5",
+  "refseq_protein": "NP_004066.1 (586 aa, Clade B mammalian cryptochrome)",
+  "gksl_max_prob_sum_err": 6.639133687258436e-14,
+  "gksl_min_eig_norm": 0.0102234863713315,
+  "gene_90yr_polb_per_1M": 6411.540096009118,
+  "gene_90yr_oqs_per_1M": 3504.674468162837,
+  "cds_90yr_polb_per_1M": 110.15983481054556,
+  "cds_90yr_oqs_per_1M": 60.2155417725404,
+  "circuit_breaker": {
+    "CRY1_L1_ProxProm_G4": {
+      "Uniform_WholeLocus": {
+        "mutation": "C20A",
+        "wt_g4_sites": 17,
+        "mut_g4_sites": 0,
+        "max_distal_sub_pct": 81.86320902578431,
+        "max_distal_sub_site": 44,
+        "max_distal_sub_dist_bp": 24,
+        "max_distal_s6_pct": 16.886251025367137,
+        "max_distal_s7_pct": 50.59757804166519,
+        "max_distal_mm_pct": 1.8705037365018449,
+        "uncoupled_null_pct": 0.0
+      },
+      "Localized_Upstream_x10": {
+        "mutation": "C20A",
+        "wt_g4_sites": 17,
+        "mut_g4_sites": 0,
+        "max_distal_sub_pct": 85.74188309541384,
+        "max_distal_sub_site": 44,
+        "max_distal_sub_dist_bp": 24,
+        "max_distal_s6_pct": 17.132059993810973,
+        "max_distal_s7_pct": 52.18254888207339,
+        "max_distal_mm_pct": 4.599696660060779,
+        "uncoupled_null_pct": 0.0
+      }
+    },
+    "CRY1_L2_DistalProm_SuperG4": {
+      "Uniform_WholeLocus": {
+        "mutation": "C16A",
+        "wt_g4_sites": 42,
+        "mut_g4_sites": 41,
+        "max_distal_sub_pct": 3.4827664936486733,
+        "max_distal_sub_site": 21,
+        "max_distal_sub_dist_bp": 5,
+        "max_distal_s6_pct": 1.8712710989165362,
+        "max_distal_s7_pct": 2.9653410690260746,
+        "max_distal_mm_pct": -5.182403338747228,
+        "uncoupled_null_pct": 0.0
+      },
+      "Localized_Upstream_x6": {
+        "mutation": "C16A",
+        "wt_g4_sites": 42,
+        "mut_g4_sites": 41,
+        "max_distal_sub_pct": 12.99973506760203,
+        "max_distal_sub_site": 10,
+        "max_distal_sub_dist_bp": -6,
+        "max_distal_s6_pct": 7.554029606176347,
+        "max_distal_s7_pct": 11.342896522801166,
+        "max_distal_mm_pct": 6.804852695960195,
+        "uncoupled_null_pct": 0.0
+      }
+    }
+  }
+}
