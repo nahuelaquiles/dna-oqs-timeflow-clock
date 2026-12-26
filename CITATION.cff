@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, dataset, or manuscript, please cite it as below."
-title: "Testing open-quantum kinetics and thermal hole transport against sequence context in human DNA oxidation and mutagenesis"
+title: "DNA as an open-quantum circuit recording internal and environmental timeflow through mutagenesis"
 type: software
 authors:
   - family-names: "Garcia"
@@ -8,7 +8,7 @@ authors:
     email: "gecorpinfo@gmail.com"
     orcid: "https://orcid.org/0000-0001-6903-9972"
     affiliation: "GECORP, Argentina; Department of Clinical Biochemistry, Aalborg University Hospital, Denmark"
-version: "3.0.0"
+version: "3.1.0"
 date-released: "2026-12-26"
 repository-code: "https://github.com/nahuelaquiles/dna-oqs-timeflow-clock"
 license: "MIT"

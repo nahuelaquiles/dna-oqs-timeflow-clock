@@ -1,17 +1,17 @@
-# Testing Open-Quantum Kinetics and Thermal Hole Transport Against Sequence Context in Human DNA Oxidation and Mutagenesis
+# DNA as an Open-Quantum Circuit Recording Internal and Environmental Timeflow Through Mutagenesis
 
-[![Release](https://img.shields.io/badge/release-v3.0.0-blue.svg)](https://github.com/nahuelaquiles/dna-oqs-timeflow-clock/releases/tag/v3.0.0)
+[![Release](https://img.shields.io/badge/release-v3.1.0-blue.svg)](https://github.com/nahuelaquiles/dna-oqs-timeflow-clock/releases/tag/v3.1.0)
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-green.svg)](LICENSE)
 [![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20License-CC%20BY%204.0-lightgrey.svg)](LICENSE-DATA)
 
 Complete, offline-reproducible codebase, 19 SHA-256-verified reference inputs, 24 curated CSV datasets, consolidated 24-sheet Supplementary Data workbook, publication figures, and submission manuscripts for:
 
-> **Nahuel Aquiles Garcia** (2026). *Testing open-quantum kinetics and thermal hole transport against sequence context in human DNA oxidation and mutagenesis.*  
+> **Nahuel Aquiles Garcia** (2026). *DNA as an open-quantum circuit recording internal and environmental timeflow through mutagenesis.*  
 > Correspondence: gecorpinfo@gmail.com | ORCID: [0000-0001-6903-9972](https://orcid.org/0000-0001-6903-9972)
 
 ---
 
-## Key Scientific Findings (v3.0.0)
+## Key Scientific Findings (v3.1.0 / v3.0.0 Audited Core)
 
 1. **Multi-Chromosome Zero-Refit Human 8-oxoG-seq Benchmark (`GSE272366`: `chr22` Discovery + Frozen Unseen `chr21`/`chr20`, 1,738,889 Calls, 78,631 Unique 41-bp Windows):**
    - All analytical equations and numerical solvers in Modules 5–6 and *CRY1* are synchronized to the exact **Glauber KMS transition law** (Eq. S4: $W(n \leftarrow m) = \gamma_{\mathrm{bath}} S_{nm} / [1 + \exp(\beta(E_n - E_m))]$, $T = 310.15\text{ K}$), with `Davies_Metropolis`, `Davies_NoBath`, `Davies_UnifK`, and `FullH_Gibbs` retained as explicit ablations.
@@ -93,6 +93,7 @@ dna-oqs-timeflow-clock/
 
 ## Changelog
 
+- **`v3.1.0` (2026-12-26):** Restored the unifying conceptual framing of genomic DNA as a thermally equilibrated open-quantum circuit and irreversible thermodynamic timeflow recorder (Title, Abstract, Introduction, Discussion, Supplementary Information, and Cover Letter) while keeping 100% of the audited `v3.0.0` Glauber KMS codebase, multi-chromosome `GSE272366` benchmarks, strict negative/boundary controls, 24 CSV tables, 8 figure pairs, and 22/22 clean-room checks byte-for-byte unchanged.
 - **`v3.0.0` (2026-12-26):** Synchronized all Modules 5–6 and *CRY1* analytical equations and solvers to exact Glauber KMS Eq. S4 (retaining Metropolis, NoBath, UnifK, and FullH_Gibbs as ablations); added deterministic `GSE272366` raw-to-window preprocessor (`build_gse272366_benchmark.py`) and frozen unseen external validation on GRCh38 `chr21` and `chr20` (`1,738,889` calls, `78,631` unique windows, 12 models, 5 cohorts including rebuilt exact `G+T`, 5 kb block bootstrap, equal-region weighting, 6 repeat/density strata, overlap-free 1 Mb block CV & cross-chromosome transfer, and exact Green's-function migration length); resolved POLB encounter-vs-completed-repair renewal denominator (`m2_polb_encounter_vs_renewal_sensitivity.csv`); locked `requirements.txt` and explicit numerical tie tolerance achieving `24/24` strict clean-room CSV reproduction (`22/22` internal checks, `19/19` input hashes); added 24-sheet Excel workbook (`2,157` CSV data rows, explicit `"inf"` strings, zero formulas); and updated Discussion with experimental roadmap controls (cell-free POLB vs whole-organism `D2O`, Mu-metal/Helmholtz vs Faraday shielding, and LNGS underground radiation context).
 - **`v2.0.0` (2026-12-26):** Added `chr22` `GSE272366` benchmark, Choi PPT bounds, absorbing-chain POLB CTMC, 3D isotropic CISS averaging, absorbed-dose Mars/ISS budgets, and strand-symmetric KMS DNA circuits (`21/21` checks, `21` CSVs).
 - **`v1.0.0` (2026-12-26):** Initial public release (`19/19` checks, `16` CSVs, `7` figure pairs).
