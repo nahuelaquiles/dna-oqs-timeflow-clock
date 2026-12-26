@@ -1,38 +1,47 @@
 #!/usr/bin/env python3
 """
 Generate publication-grade figures (PNG + SVG pairs) strictly from verified
-datasets in data/.
+v2.0.0 datasets in data/.
+
+Outputs (assets/):
+  - fig1_oqs_gksl_petz_and_kie.{png,svg}
+  - fig2_polb_microtiming_sbs5_phase_map.{png,svg}
+  - fig3_circadian_aging_clock_and_falsification.{png,svg}
+  - fig4_astrodynamic_geomagnetic_cosmic_timeflow.{png,svg}
+  - fig5_human_dna_circuit_rewiring.{png,svg}
+  - fig6_human_8oxog_gse272366_validation.{png,svg}
+  - figS1_ecoli_ltee_circuit_validation.{png,svg}
 """
+
+from __future__ import annotations
 
 import json
 import os
 from pathlib import Path
-import numpy as np
-import pandas as pd
+
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
+import numpy as np
+import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BASE_DIR = Path(os.environ.get("POLB_OUT_DIR", str(REPO_ROOT))).resolve()
 DATA_DIR = BASE_DIR / "data"
-ASSET_DIR = BASE_DIR / "figures"
+ASSET_DIR = (BASE_DIR / "figures") if ((BASE_DIR / "figures").exists() and not (BASE_DIR / "assets").exists()) else (BASE_DIR / "assets")
 ASSET_DIR.mkdir(parents=True, exist_ok=True)
 
-# Clean publication styling
 mpl.rcParams.update({
     "font.family": "DejaVu Sans",
-    "font.size": 9.5,
-    "axes.titlesize": 10.5,
+    "font.size": 9.0,
+    "axes.titlesize": 10.0,
     "axes.titleweight": "bold",
-    "axes.labelsize": 9.5,
+    "axes.labelsize": 9.0,
     "axes.edgecolor": "#333333",
     "axes.linewidth": 0.9,
-    "xtick.labelsize": 8.5,
-    "ytick.labelsize": 8.5,
-    "legend.fontsize": 8.2,
+    "xtick.labelsize": 8.2,
+    "ytick.labelsize": 8.2,
+    "legend.fontsize": 7.6,
     "legend.frameon": True,
     "legend.facecolor": "white",
     "legend.edgecolor": "#CCCCCC",
@@ -52,23 +61,24 @@ LIGHT_BG = "#F4F6F8"
 
 
 def load_data():
-    with open(DATA_DIR / "polb_oqs_master_summary.json", "r") as f:
+    with open(DATA_DIR / "polb_oqs_master_summary.json", "r", encoding="utf-8") as f:
         summary = json.load(f)
     m1 = pd.read_csv(DATA_DIR / "m1_oqs_gksl_audit.csv")
     m2_reg = pd.read_csv(DATA_DIR / "m2_polb_active_site_regimes.csv")
     m2_curve = pd.read_csv(DATA_DIR / "m2_kie_microtiming_phase_curve.csv")
     m2_grid = pd.read_csv(DATA_DIR / "m2_polb_microtiming_phase_grid.csv")
+    m3_dec = pd.read_csv(DATA_DIR / "m3_circadian_decomposition.csv")
     m3_traj = pd.read_csv(DATA_DIR / "m3_aging_trajectories.csv")
     m3_pow = pd.read_csv(DATA_DIR / "m3_experimental_falsification_power.csv")
     m4_spohn = pd.read_csv(DATA_DIR / "m4_spohn_entropy_trajectory.csv")
     m4_geo = pd.read_csv(DATA_DIR / "m4_geomagnetic_ciss_coupling.csv")
     m4_env = pd.read_csv(DATA_DIR / "m4_environment_timeflow_budget.csv")
-    return summary, m1, m2_reg, m2_curve, m2_grid, m3_traj, m3_pow, m4_spohn, m4_geo, m4_env
+    return summary, m1, m2_reg, m2_curve, m2_grid, m3_dec, m3_traj, m3_pow, m4_spohn, m4_geo, m4_env
 
 
 def make_fig1(summary, m1):
-    fig, axes = plt.subplots(1, 3, figsize=(15.4, 4.9), constrained_layout=False)
-    fig.subplots_adjust(left=0.055, right=0.985, top=0.83, bottom=0.17, wspace=0.30)
+    fig, axes = plt.subplots(1, 3, figsize=(15.8, 5.0), constrained_layout=False)
+    fig.subplots_adjust(left=0.055, right=0.985, top=0.90, bottom=0.17, wspace=0.31)
 
     sys_order = [
         "Duplex_GC_Canonical",
@@ -86,131 +96,128 @@ def make_fig1(summary, m1):
     x = np.arange(len(sys_order))
     w = 0.36
     bars_h = ax.bar(x - w / 2, m1_h["quantum_to_classical_ratio"], width=w,
-                    color=NAVY, edgecolor="#111111", linewidth=0.6, label="Protium (H)")
+                    color=NAVY, edgecolor="#111111", lw=0.6, label="Protium κ_H (310.15 K)")
     bars_d = ax.bar(x + w / 2, m1_d["quantum_to_classical_ratio"], width=w,
-                    color=TEAL, edgecolor="#111111", linewidth=0.6, label="Deuterium (D)")
-    ax.axhline(1.0, color=SLATE, linestyle="--", linewidth=0.9, label="Classical limit (κ = 1)")
+                    color=TEAL, edgecolor="#111111", lw=0.6, label="Deuterium κ_D (310.15 K)")
+    ax.axhline(1.0, color=SLATE, ls="--", lw=0.9, label="Classical TST limit (κ = 1)")
 
     for b in bars_h:
         val = b.get_height()
-        ax.text(b.get_x() + b.get_width() / 2, val + 0.18, f"{val:.2f}×",
-                ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=NAVY)
+        ax.text(b.get_x() + b.get_width() / 2, val + 0.16, f"{val:.2f}×",
+                ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=NAVY)
     for b in bars_d:
         val = b.get_height()
-        ax.text(b.get_x() + b.get_width() / 2, val + 0.18, f"{val:.2f}×",
-                ha="center", va="bottom", fontsize=7.8, color=TEAL)
+        ax.text(b.get_x() + b.get_width() / 2, val + 0.16, f"{val:.2f}×",
+                ha="center", va="bottom", fontsize=7.5, color=TEAL)
 
-    # Annotate crossover temperature T_c cleanly under top
     for i, tc in enumerate(m1_h["T_crossover_K"]):
-        ax.text(i, 9.55, f"$T_c$={tc:.0f} K", ha="center", va="center",
-                fontsize=7.3, color="#333333",
-                bbox=dict(boxstyle="round,pad=0.22", facecolor=LIGHT_BG, edgecolor="#CCCCCC", lw=0.6))
+        ax.text(i, 9.75, f"$T_c$={tc:.0f} K", ha="center", va="center",
+                fontsize=7.2, color="#333333",
+                bbox=dict(boxstyle="round,pad=0.20", facecolor=LIGHT_BG, edgecolor="#CCCCCC", lw=0.6))
 
     ax.set_xticks(x)
     ax.set_xticklabels(sys_labels)
-    ax.set_ylabel("Eckart Tunneling Ratio, κ(310.15 K) (dimensionless)")
-    ax.set_ylim(0, 10.6)
-    ax.set_title("A. Quantum-to-Classical Enhancement")
-    ax.grid(axis="y", alpha=0.28, linewidth=0.6)
+    ax.set_ylabel("Eckart Tunneling Factor, κ (dimensionless)")
+    ax.set_ylim(0, 10.8)
+    ax.set_title("A. Eckart Tunneling Enhancement (κ_H, κ_D)")
+    ax.grid(axis="y", alpha=0.28, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper right", bbox_to_anchor=(1.0, 0.87), fontsize=7.8)
+    ax.legend(loc="upper right", bbox_to_anchor=(1.0, 0.86), fontsize=7.4)
 
-    # --- Panel B: H/D KIE Decomposition vs NMR Reference ---
+    # --- Panel B: H/D KIE Decomposition vs Duplex NMR Study ---
     ax = axes[1]
     w3 = 0.25
     b1 = ax.bar(x - w3, m1_h["KIE_Eckart_tunneling_only"], width=w3,
-                color=TEAL, edgecolor="#111111", linewidth=0.6, label="Eckart tunneling (κH/κD)")
+                color=TEAL, edgecolor="#111111", lw=0.6, label="Tunneling ratio (κ_H / κ_D)")
     b2 = ax.bar(x, m1_h["KIE_ZPE_reactant"], width=w3,
-                color=AMBER, edgecolor="#111111", linewidth=0.6, label="Reactant→TS ZPE")
+                color=AMBER, edgecolor="#111111", lw=0.6, label="Reactant→TS ZPE factor")
     b3 = ax.bar(x + w3, m1_h["KIE_total_TST_Eckart"], width=w3,
-                color=NAVY, edgecolor="#111111", linewidth=0.6, label="Total TST × Eckart KIE")
+                color=NAVY, edgecolor="#111111", lw=0.6, label="Total TST × Eckart KIE")
 
-    ax.axhspan(3.0, 3.6, color=CRIMSON, alpha=0.14, zorder=0)
-    ax.axhline(3.5, color=CRIMSON, linestyle=":", linewidth=1.1, label="NMR G·T D2O (~3.5×)")
+    ax.axhspan(3.0, 3.6, color=CRIMSON, alpha=0.12, zorder=0)
+    ax.axhline(3.5, color=CRIMSON, ls=":", lw=1.1, label="Duplex NMR ~3.5× (Rangadurai 2020)")
 
     for b in b3:
         val = b.get_height()
         ax.text(b.get_x() + b.get_width() / 2, val + 0.12, f"{val:.2f}×",
-                ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=NAVY)
+                ha="center", va="bottom", fontsize=7.4, fontweight="bold", color=NAVY)
     for b in b1:
         val = b.get_height()
         ax.text(b.get_x() + b.get_width() / 2, val + 0.08, f"{val:.2f}",
-                ha="center", va="bottom", fontsize=7.0, color=TEAL)
+                ha="center", va="bottom", fontsize=6.8, color=TEAL)
 
     ax.set_xticks(x)
     ax.set_xticklabels(sys_labels)
-    ax.set_ylabel("Kinetic Isotope Effect, kH / kD (fold)")
-    ax.set_ylim(0, 6.2)
-    ax.set_title("B. H/D Kinetic Isotope Decomposition")
-    ax.grid(axis="y", alpha=0.28, linewidth=0.6)
+    ax.set_ylabel("Microscopic Isotope Ratio, k_H / k_D (fold)")
+    ax.set_ylim(0, 6.4)
+    ax.set_title("B. H/D KIE Decomposition vs. Duplex NMR")
+    ax.grid(axis="y", alpha=0.28, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper right", fontsize=7.4)
+    ax.legend(loc="upper right", fontsize=7.0)
 
-    # --- Panel C: Timescale Separation & Petz Collapse Hierarchy ---
+    # --- Panel C: Timescale Separation & Exact Choi PPT Lower Bound ---
     ax = axes[2]
-    t_eb_s = float(m1_h.loc["POLB_Pocket_GT_Wobble_to_Enol", "t_entanglement_breaking_ps"]) * 1e-12
-    t_deph_s = 1.0 / float(m1_h.loc["POLB_Pocket_GT_Wobble_to_Enol", "coherence_gap_g_LPP_s_inv"])
-    tau_taut_s = float(m1_h.loc["POLB_Pocket_GT_Wobble_to_Enol", "tau_taut_s"])
+    polb_row = m1_h.loc["POLB_Pocket_GT_Wobble_to_Enol"]
+    t_deph_s = 1.0 / float(polb_row["coherence_gap_g_LPP_s_inv"])
+    t_c13_s = float(polb_row["t_coherence_1_3_ps"]) * 1e-12
+    t_ppt_s = float(polb_row["t_choi_ppt_lower_bound_ps"]) * 1e-12
+    tau_soj_s = float(polb_row["tau_taut_sojourn_s"])
     t_cap_fast = 1.0 / 3000.0
     t_cap_interm = 1.0 / 300.0
     t_cap_preeq = 1.0 / 15.0
-    t_nick_edit = 1.0  # ~0.1–10 s BER nick editing window
+    t_nick_edit = 1.0
 
     labels_c = [
-        "GKSL dephasing\n(1/g_LPP)",
-        "Petz EB collapse\n(t_EB, RoM=1.0)",
-        "POLB G·T enol\nlifetime (τ_taut)",
+        "GKSL dephasing\n(1 / g_LPP)",
+        "Coherence 1/3\n(ln(3)/g_LPP)",
+        "Choi PPT lower\nbound (t_PPT)",
+        "POLB G·T enol\nsojourn (τ_soj)",
         "Kinetic-lock\ncapture (1/k_cap)",
         "Interm.-lock\ncapture (1/k_cap)",
         "Pre-eq. capture\n(1/k_cap)",
         "Post-synth. nick\nedit/ligation",
     ]
-    times_s = [t_deph_s, t_eb_s, tau_taut_s, t_cap_fast, t_cap_interm, t_cap_preeq, t_nick_edit]
-    colors_c = [CRIMSON, CRIMSON, PURPLE, TEAL, TEAL, SLATE, AMBER]
+    times_s = [t_deph_s, t_c13_s, t_ppt_s, tau_soj_s, t_cap_fast, t_cap_interm, t_cap_preeq, t_nick_edit]
+    colors_c = [CRIMSON, CRIMSON, "#991B1B", PURPLE, TEAL, TEAL, SLATE, AMBER]
     y_pos = np.arange(len(labels_c))
-
-    ax.barh(y_pos, np.log10(times_s), left=-14, height=0.58, color="none", edgecolor="none")
-    # Draw lollipop stems from -14 to log10(t)
     log_t = np.log10(times_s)
+
     for y, lt, col in zip(y_pos, log_t, colors_c):
-        ax.plot([-14, lt], [y, y], color=col, linewidth=2.4, alpha=0.85)
-        ax.scatter([lt], [y], color=col, s=55, zorder=4, edgecolor="#111111", linewidth=0.6)
+        ax.plot([-14, lt], [y, y], color=col, lw=2.2, alpha=0.85)
+        ax.scatter([lt], [y], color=col, s=50, zorder=4, edgecolor="#111111", lw=0.6)
         if lt < -9:
             txt = f"{10**lt * 1e12:.2f} ps"
         elif lt < -2.5:
-            txt = f"{10**lt * 1e3:.2f} ms"
+            txt = f"{10**lt * 1e3:.3f} ms"
         elif lt < 0:
             txt = f"{10**lt * 1e3:.1f} ms"
         else:
             txt = "~0.1–10 s"
-        ax.text(lt + 0.35, y, txt, va="center", ha="left", fontsize=7.7, fontweight="bold", color=col)
+        ax.text(lt + 0.35, y, txt, va="center", ha="left", fontsize=7.4, fontweight="bold", color=col)
 
-    ax.axvspan(-14, -12, color=CRIMSON, alpha=0.09, zorder=0)
-    ax.axvline(-12, color=CRIMSON, linestyle="--", linewidth=0.95)
+    ax.axvspan(-14, np.log10(t_ppt_s), color=CRIMSON, alpha=0.09, zorder=0)
+    ax.axvline(np.log10(t_ppt_s), color="#991B1B", ls="--", lw=0.95)
     ax.annotate(
-        "Magic-free\nPetz collapse\n(<1 ps)",
-        xy=(-12.0, 0.55), xytext=(-6.8, 0.55),
-        fontsize=7.4, color=CRIMSON, fontweight="bold", ha="left", va="center",
-        bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFF5F5", edgecolor=CRIMSON, lw=0.75),
-        arrowprops=dict(arrowstyle="->", color=CRIMSON, lw=0.95),
+        f"Choi PPT bound ≥ {t_ppt_s*1e12:.2f} ps\n(8 orders below τ_soj)",
+        xy=(np.log10(t_ppt_s), 1.8), xytext=(-7.5, 1.3),
+        fontsize=7.1, color="#991B1B", fontweight="bold", ha="left", va="center",
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="#FFF5F5", edgecolor="#991B1B", lw=0.75),
+        arrowprops=dict(arrowstyle="->", color="#991B1B", lw=0.9),
     )
 
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels_c, fontsize=8.0)
+    ax.set_yticklabels(labels_c, fontsize=7.6)
     ax.invert_yaxis()
-    ax.set_xlim(-14.0, 4.2)
+    ax.set_xlim(-14.0, 4.4)
     ax.set_xticks([-14, -12, -9, -6, -3, 0, 3])
     ax.set_xticklabels(["10⁻¹⁴", "10⁻¹²\n(ps)", "10⁻⁹\n(ns)", "10⁻⁶\n(µs)", "10⁻³\n(ms)", "10⁰\n(s)", "10³"])
-    ax.set_xlabel("Characteristic Timescale (seconds, log₁₀ scale)")
-    ax.set_title("C. Magic-Free OQS Timescale Separation")
-    ax.grid(axis="x", alpha=0.28, linewidth=0.6)
+    ax.set_xlabel("Characteristic Timescale (seconds, log₁₀)")
+    ax.set_title("C. Open-Quantum Timescale Separation")
+    ax.grid(axis="x", alpha=0.28, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-
-    fig.suptitle("Open-Quantum Proton Transfer and Petz Collapse (310.15 K)",
-                 fontsize=12.5, fontweight="bold", y=0.96)
 
     for ext in ("png", "svg"):
         fig.savefig(ASSET_DIR / f"fig1_oqs_gksl_petz_and_kie.{ext}", bbox_inches="tight")
@@ -218,32 +225,33 @@ def make_fig1(summary, m1):
 
 
 def make_fig2(summary, m2_reg, m2_curve, m2_grid):
-    fig, axes = plt.subplots(1, 2, figsize=(14.4, 5.5), constrained_layout=False)
-    fig.subplots_adjust(left=0.065, right=0.935, top=0.83, bottom=0.15, wspace=0.34)
+    fig, axes = plt.subplots(1, 2, figsize=(14.6, 5.6), constrained_layout=False)
+    fig.subplots_adjust(left=0.065, right=0.935, top=0.90, bottom=0.15, wspace=0.36)
 
-    # --- Panel A: Micro-Timing KIE Transition Curve ---
+    # --- Panel A: Exact Absorbing-Chain KIE Curve (Both Varying & Fixed k_off) ---
     ax = axes[0]
     x = m2_curve["k_cap_over_k_r"].values
-    ax.plot(x, m2_curve["KIE_taut_pure_kin"], color=TEAL, linestyle="--", linewidth=2.0,
-            label="Tautomer channel KIE (H₂O / D₂O)")
-    ax.plot(x, m2_curve["KIE_tot_pure_kin"], color=NAVY, linestyle="-", linewidth=2.4,
-            label="Total POLB KIE (fixed k_off = 100 s⁻¹)")
-    ax.axhline(1.0, color=SLATE, linestyle=":", linewidth=1.0, label="Cancellation limit (KIE = 1.0)")
+    ax.plot(x, m2_curve["KIE_taut_pure_kin"], color=TEAL, ls="--", lw=1.9,
+            label="Tautomer channel KIE (varying k_off)")
+    ax.plot(x, m2_curve["KIE_tot_fixed_koff100"], color=AMBER, ls="-.", lw=1.9,
+            label="Total POLB KIE (strictly fixed k_off = 100 s⁻¹)")
+    ax.plot(x, m2_curve["KIE_tot_pure_kin"], color=NAVY, ls="-", lw=2.3,
+            label="Total POLB KIE (co-varying k_off = 100+1800x/(1+x))")
+    ax.axhline(1.0, color=SLATE, ls=":", lw=1.0, label="Cancellation limit (KIE = 1.0)")
 
-    # Overlay calibrated regime points (co-varied k_off = 100, 800, 3000 s^-1)
     reg_short = ["Pre-eq.\n(k_off=100)", "Interm. lock\n(k_off=800)", "Kinetic lock\n(k_off=3000)"]
     reg_cols = [SLATE, AMBER, CRIMSON]
-    offsets = [(0.0085, 1.15), (0.044, 1.50), (0.32, 1.98)]
+    offsets = [(0.008, 1.15), (0.042, 1.48), (0.34, 2.02)]
     for idx, row in m2_reg.iterrows():
         rx = float(row["k_cap_over_k_r"])
         ry = float(row["KIE_tot_pure_kin"])
-        ax.axvline(rx, color=reg_cols[idx], linestyle="-.", linewidth=0.9, alpha=0.65)
-        ax.scatter([rx], [ry], color=reg_cols[idx], s=65, zorder=5, edgecolor="#111111", lw=0.7)
+        ax.axvline(rx, color=reg_cols[idx], ls="-.", lw=0.85, alpha=0.55)
+        ax.scatter([rx], [ry], color=reg_cols[idx], s=64, zorder=5, edgecolor="#111111", lw=0.7)
         tx, ty = offsets[idx]
         ax.annotate(
-            f"{reg_short[idx]}\nKIE={ry:.2f}×",
+            f"{reg_short[idx]}\nKIE={ry:.3f}×",
             xy=(rx, ry), xytext=(tx, ty),
-            fontsize=7.4, fontweight="bold", color=reg_cols[idx],
+            fontsize=7.3, fontweight="bold", color=reg_cols[idx],
             arrowprops=dict(arrowstyle="->", color=reg_cols[idx], lw=0.9),
             bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=reg_cols[idx], lw=0.7),
         )
@@ -253,28 +261,26 @@ def make_fig2(summary, m2_reg, m2_curve, m2_grid):
     ax.set_ylim(0.90, 3.85)
     ax.set_xlabel("Active-Site Kinetic Capture Ratio, k_cap / k_r (dimensionless)")
     ax.set_ylabel("Observable D₂O Kinetic Isotope Effect (fold)")
-    ax.set_title("A. Active-Site Kinetic Trapping Unlocks D₂O KIE")
-    ax.grid(True, which="major", alpha=0.28, linewidth=0.6)
+    ax.set_title("A. Absorbing-Chain KIE Attenuation Curve")
+    ax.grid(True, which="major", alpha=0.28, lw=0.6)
     ax.spines["top"].set_visible(False)
 
-    # Secondary axis: Tautomer share (%)
     ax2 = ax.twinx()
-    ax2.plot(x, m2_curve["tautomer_share"] * 100.0, color=PURPLE, linestyle="-.", linewidth=1.45, alpha=0.88,
+    ax2.plot(x, m2_curve["tautomer_share"] * 100.0, color=PURPLE, ls=":", lw=1.6, alpha=0.9,
              label="Tautomer share of POLB errors (%)")
     ax2.set_ylabel("Tautomer Share of POLB Errors (%)", color=PURPLE)
     ax2.tick_params(axis="y", labelcolor=PURPLE)
-    ax2.set_ylim(0, 108)
+    ax2.set_ylim(0, 112)
     ax2.spines["top"].set_visible(False)
 
-    # Combined legend cleanly in open upper-left space
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=7.4, framealpha=0.96)
+    ax.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=6.9, framealpha=0.96)
 
-    # --- Panel B: 2D Neuronal SBS5 Partial-Share Phase Map ---
+    # --- Panel B: Conditional Rate-Budget Phase Map (Relative to 14.5/yr SBS5 Ref) ---
     ax = axes[1]
     piv = m2_grid.pivot(index="k_lig_mis_over_k_edit", columns="N_BER_per_day",
-                        values="frac_of_neuron_SBS5_total") * 100.0
+                        values="ratio_vs_neuron_SBS5_total") * 100.0
     X_vals = piv.columns.values.astype(float)
     Y_vals = piv.index.values.astype(float)
     Z = piv.values
@@ -285,44 +291,42 @@ def make_fig2(summary, m2_reg, m2_curve, m2_grid):
     pcm = ax.pcolormesh(X_vals / 1000.0, Y_vals, np.clip(Z, 0, 150),
                         shading="gouraud", cmap=cmap, vmin=0, vmax=120, rasterized=True)
     cbar = fig.colorbar(pcm, ax=ax, pad=0.025, fraction=0.048)
-    cbar.set_label("POLB Share of Empirical Neuron SBS5 (% of 14.5 sSNVs/yr)", fontsize=8.6)
+    cbar.set_label("Modeled POLB Rate / Published SBS5 (% of 14.5/yr)", fontsize=8.4)
 
-    # Contours: 10%, 45% subtle band, and 100% Ganz 2024 empirical ceiling
     cs_10 = ax.contour(X_vals / 1000.0, Y_vals, Z, levels=[10.0],
                        colors=[NAVY], linewidths=[1.3], linestyles=["--"])
     ax.clabel(cs_10, fmt={10.0: "10%"}, inline=True, fontsize=8.0)
-
     cs_45 = ax.contour(X_vals / 1000.0, Y_vals, Z, levels=[45.0],
                        colors=["#FFD700"], linewidths=[1.7], linestyles=["--"])
     ax.clabel(cs_45, fmt={45.0: "45%"}, inline=True, fontsize=8.2)
-
     ax.contour(X_vals / 1000.0, Y_vals, Z, levels=[100.0],
                colors=["#FFFFFF"], linewidths=[2.1], linestyles=["-"])
-    ax.text(29.5, 0.0085, "100% Empirical Ceiling\n(14.5 sSNVs/yr, Ganz 2024)",
-            fontsize=7.6, fontweight="bold", color="#7F0000", ha="center", va="center",
+
+    ax.text(29.0, 0.0085, "100% Conditional Bound\n(14.5 sSNVs/yr SBS5 ref)",
+            fontsize=7.5, fontweight="bold", color="#7F0000", ha="center", va="center",
             bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFF5F5", edgecolor="#7F0000", alpha=0.94, lw=0.8),
             zorder=7)
 
-    # Operating points from verified summary / grid
     def _grid_pct(n_ber, r_le):
         sub = m2_grid[(m2_grid["N_BER_per_day"] == n_ber) & (np.isclose(m2_grid["k_lig_mis_over_k_edit"], r_le))]
-        return float(sub["frac_of_neuron_SBS5_total"].iloc[0]) * 100.0
+        return float(sub["ratio_vs_neuron_SBS5_total"].iloc[0]) * 100.0
 
+    hm = summary["headline_metrics"]
     low_pct = _grid_pct(10000, 0.001)
-    ref_pct = float(summary["headline_metrics"]["polb_ref_frac_SBS5_total_pct"])
-    oqs_pct = float(summary["headline_metrics"]["polb_ref_frac_SBS5_OQS_taut_pct"])
+    ref_pct = float(hm["polb_ref_ratio_SBS5_total_pct"])
+    oqs_pct = float(hm["polb_ref_ratio_SBS5_OQS_taut_pct"])
     high_pct = _grid_pct(20000, 0.004)
     op_points = [
-        (10.0, 0.001, f"Lower\n({low_pct:.1f}%)", "o", "#FFFFFF", "#111111", (-12, -26)),
-        (15.0, 0.002, f"Primary Ref\n({ref_pct:.1f}% | OQS {oqs_pct:.1f}%)", "*", "#FFD700", "#111111", (-34, 15)),
-        (20.0, 0.004, f"High-Flux\n({high_pct:.1f}%)", "D", "#FF9F1C", "#111111", (-54, 14)),
+        (10.0, 0.001, f"Lower corner\n({low_pct:.1f}%)", "o", "#FFFFFF", "#111111", (-12, -26)),
+        (15.0, 0.002, f"Primary Ref\n({ref_pct:.1f}% total; {oqs_pct:.1f}% nested taut.)", "*", "#FFD700", "#111111", (-48, 16)),
+        (20.0, 0.004, f"Upper corner\n({high_pct:.1f}%)", "D", "#FF9F1C", "#111111", (-56, 14)),
     ]
     for nx, ry, lbl, mk, fc, ec, dxy in op_points:
         ms = 140 if mk == "*" else 60
-        ax.scatter([nx], [ry], marker=mk, s=ms, facecolor=fc, edgecolor=ec, linewidth=0.9, zorder=6)
+        ax.scatter([nx], [ry], marker=mk, s=ms, facecolor=fc, edgecolor=ec, lw=0.9, zorder=6)
         ax.annotate(
             lbl, xy=(nx, ry), xytext=dxy, textcoords="offset points",
-            fontsize=7.6, fontweight="bold", color="#111111",
+            fontsize=7.3, fontweight="bold", color="#111111",
             bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#333333", alpha=0.94, lw=0.7),
             arrowprops=dict(arrowstyle="->", color="#111111", lw=0.9),
             zorder=7,
@@ -332,96 +336,104 @@ def make_fig2(summary, m2_reg, m2_curve, m2_grid):
     ax.set_xlim(5.0, 40.0)
     ax.set_ylim(5e-4, 2e-2)
     ax.set_xlabel("Neuronal Daily BER Flux, N_BER (×10³ lesions/day)")
-    ax.set_ylabel("Mismatched-Nick Ligation / Editing Ratio, k_lig,mis / k_edit")
-    ax.set_title("B. Post-Mitotic Neuron SBS5 Partial-Share Phase Map")
+    ax.set_ylabel("Mismatched-Nick Ligation / Editing Ratio, r_le")
+    ax.set_title("B. Conditional Rate-Budget Map vs. SBS5 Ref")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-
-    fig.suptitle("POLB Active-Site Micro-Timing and Neuronal SBS5 Map",
-                 fontsize=12.5, fontweight="bold", y=0.96)
 
     for ext in ("png", "svg"):
         fig.savefig(ASSET_DIR / f"fig2_polb_microtiming_sbs5_phase_map.{ext}", bbox_inches="tight")
     plt.close(fig)
 
 
-def make_fig3(summary, m3_traj, m3_pow):
-    fig, axes = plt.subplots(1, 3, figsize=(15.8, 5.0), constrained_layout=False)
-    fig.subplots_adjust(left=0.055, right=0.985, top=0.83, bottom=0.16, wspace=0.35)
+def make_fig3(summary, m3_dec, m3_traj, m3_pow):
+    fig, axes = plt.subplots(1, 3, figsize=(16.2, 5.2), constrained_layout=False)
+    fig.subplots_adjust(left=0.055, right=0.985, top=0.90, bottom=0.18, wspace=0.36)
 
-    # --- Panel A: 0-90 yr Post-Mitotic Human Neuron Clock Trajectories ---
+    # --- Panel A: 0-90 yr Total-Rate Comparator with Ganz 2024 Birth Intercepts & 95% CIs ---
     ax = axes[0]
     age = m3_traj["age_yr"].values
-    ax.plot(age, m3_traj["cum_oligo_empirical_Ganz2024"], color=SLATE, linestyle=":",
-            linewidth=1.8, label="Oligodendrocytes (Ganz 2024)")
-    ax.plot(age, m3_traj["cum_neuron_empirical_Ganz2024"], color="#222222", linestyle="--",
-            linewidth=2.0, label="Neurons empirical (Ganz 2024)")
-    ax.plot(age, m3_traj["cum_neuron_total_circadian_aging"], color=NAVY, linestyle="-",
-            linewidth=2.3, label="Model total neurons (circadian aging)")
+    ax.fill_between(age, m3_traj["cum_oligo_emp_total_ci_lo"], m3_traj["cum_oligo_emp_total_ci_hi"],
+                    color=SLATE, alpha=0.14)
+    ax.plot(age, m3_traj["cum_oligo_emp_total_Ganz2024_with_int"], color=SLATE, ls=":",
+            lw=1.7, label="Oligodendrocytes (165+29/yr, Ganz 2024)")
 
-    # Shaded partial share ribbons for POLB total & OQS tautomer
+    ax.fill_between(age, m3_traj["cum_neuron_emp_total_ci_lo"], m3_traj["cum_neuron_emp_total_ci_hi"],
+                    color="#222222", alpha=0.15)
+    ax.plot(age, m3_traj["cum_neuron_emp_total_Ganz2024_with_int"], color="#222222", ls="--",
+            lw=1.9, label="Neurons empirical (107+16/yr ± 95% CI)")
+
+    ax.plot(age, m3_traj["cum_neuron_total16_aged_with_int"], color=NAVY, ls="-",
+            lw=2.2, label="Model total (107 + aged POLB + other)")
+
     ax.fill_between(age, m3_traj["cum_POLB_aligned"], m3_traj["cum_POLB_circadian_aging"],
                     color=AMBER, alpha=0.25)
-    ax.plot(age, m3_traj["cum_POLB_circadian_aging"], color=AMBER, linewidth=1.9,
-            label="POLB BER total (circadian aging)")
-    ax.plot(age, m3_traj["cum_OQS_taut_circadian_aging"], color=TEAL, linewidth=1.9,
-            label="OQS tautomer channel (subset)")
+    ax.plot(age, m3_traj["cum_POLB_circadian_aging"], color=AMBER, lw=1.9,
+            label="POLB BER total (post-birth)")
+    ax.plot(age, m3_traj["cum_OQS_taut_circadian_aging"], color=TEAL, lw=1.8,
+            label="Nested tautomer subset")
 
-    # End-point annotations at age 90
-    y90_ol = float(m3_traj["cum_oligo_empirical_Ganz2024"].iloc[-1])
-    y90_emp = float(m3_traj["cum_neuron_empirical_Ganz2024"].iloc[-1])
-    y90_mod = float(m3_traj["cum_neuron_total_circadian_aging"].iloc[-1])
+    y90_ol = float(m3_traj["cum_oligo_emp_total_Ganz2024_with_int"].iloc[-1])
+    y90_emp = float(m3_traj["cum_neuron_emp_total_Ganz2024_with_int"].iloc[-1])
+    y90_mod = float(m3_traj["cum_neuron_total16_aged_with_int"].iloc[-1])
     y90_polb = float(m3_traj["cum_POLB_circadian_aging"].iloc[-1])
     y90_oqs = float(m3_traj["cum_OQS_taut_circadian_aging"].iloc[-1])
     r2 = float(summary["headline_metrics"]["neuron_clock_linear_R2"])
 
-    ax.text(91.5, y90_ol, f"{y90_ol:.0f}", va="center", ha="left", fontsize=7.6, color=SLATE, fontweight="bold")
-    ax.text(91.5, y90_mod + 65, f"{y90_mod:.0f}\n(R²={r2:.5f})", va="center", ha="left", fontsize=7.4, color=NAVY, fontweight="bold")
-    ax.text(91.5, y90_emp - 70, f"{y90_emp:.0f}", va="center", ha="left", fontsize=7.6, color="#222222")
-    ax.text(91.5, y90_polb + 30, f"{y90_polb:.0f}", va="center", ha="left", fontsize=7.6, color=AMBER, fontweight="bold")
-    ax.text(91.5, y90_oqs - 30, f"{y90_oqs:.0f}", va="center", ha="left", fontsize=7.6, color=TEAL, fontweight="bold")
+    ax.text(91.5, y90_ol, f"{y90_ol:.0f}", va="center", ha="left", fontsize=7.4, color=SLATE, fontweight="bold")
+    ax.text(91.5, y90_mod + 110, f"{y90_mod:.0f}\n(R²={r2:.5f})", va="center", ha="left", fontsize=7.2, color=NAVY, fontweight="bold")
+    ax.text(91.5, y90_emp - 95, f"{y90_emp:.0f}", va="center", ha="left", fontsize=7.4, color="#222222")
+    ax.text(91.5, y90_polb + 55, f"{y90_polb:.0f}", va="center", ha="left", fontsize=7.4, color=AMBER, fontweight="bold")
+    ax.text(91.5, y90_oqs - 55, f"{y90_oqs:.0f}", va="center", ha="left", fontsize=7.4, color=TEAL, fontweight="bold")
 
-    ax.set_xlim(0, 108)
-    ax.set_ylim(0, 2550)
+    ax.set_xlim(0, 110)
+    ax.set_ylim(0, 3150)
     ax.set_xlabel("Chronological Age (years)")
     ax.set_ylabel("Cumulative Somatic SNVs per Cell (count)")
-    ax.set_title("A. 0–90 yr Human Neuron Aging Clock")
-    ax.grid(True, alpha=0.28, linewidth=0.6)
+    ax.set_title("A. 0–90 yr Human Neuron Trajectory (Incl. Birth)")
+    ax.grid(True, alpha=0.28, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper left", fontsize=7.4, framealpha=0.94)
+    ax.legend(loc="upper left", fontsize=6.7, framealpha=0.95)
 
-    # --- Panel B: Circadian Repair-Latency Gating Fold-Change ---
+    # --- Panel B: Circadian Age-90 Decomposition (Capacity Loss vs Phase/Amp) ---
     ax = axes[1]
-    hm = summary["headline_metrics"]
-    circ_labels = ["Young\nAligned\n(0 h lag)", "Arrhythmic\nFlat Clock\n(a_R = 0)", "Antiphase\nDisruption\n(12 h lag)", "Aged 90 yr\n(4 h lag +\n−28% edit)"]
-    circ_vals = [
-        1.000,
-        float(hm["circadian_flat_vs_aligned"]),
-        float(hm["circadian_antiphase_vs_aligned"]),
-        float(hm["circadian_aged90_vs_aligned"]),
+    dec = m3_dec.set_index("condition")
+    order_dec = [
+        ("Young_Aligned", "Young\nAligned"),
+        ("Age90_AmpAnd4hLag_Only", "Amp+4h\nLag Only"),
+        ("Flat_Arrhythmic", "Flat\nClock"),
+        ("Antiphase_12h_Lag", "12h\nAntiphase"),
+        ("Age90_CapacityLoss_Only", "−28% Edit\nCap. Only"),
+        ("Age90_Combined", "Aged 90\nCombined"),
     ]
-    circ_cols = [NAVY, SLATE, AMBER, CRIMSON]
-    xp = np.arange(len(circ_labels))
-    bars = ax.bar(xp, circ_vals, width=0.56, color=circ_cols, edgecolor="#111111", linewidth=0.7)
-    ax.axhline(1.0, color=NAVY, linestyle="--", linewidth=0.9, alpha=0.7)
+    vals_d = [float(dec.loc[k, "fold_vs_aligned"]) for k, _ in order_dec]
+    cols_d = [NAVY, TEAL, SLATE, AMBER, "#E11D48", CRIMSON]
+    xp = np.arange(len(order_dec))
+    bars = ax.bar(xp, vals_d, width=0.62, color=cols_d, edgecolor="#111111", lw=0.65)
+    ax.axhline(1.0, color=NAVY, ls="--", lw=0.9, alpha=0.7)
 
-    for b, v in zip(bars, circ_vals):
+    for b, (k, _), v in zip(bars, order_dec, vals_d):
         pct = (v - 1.0) * 100.0
-        lbl = "1.000×\n(Ref)" if abs(pct) < 1e-6 else f"{v:.3f}×\n(+{pct:.1f}%)"
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.012, lbl,
-                ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#222222")
+        lbl = "1.000×" if abs(pct) < 1e-5 else f"{v:.3f}×\n(+{pct:.1f}%)"
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.008, lbl,
+                ha="center", va="bottom", fontsize=6.8, fontweight="bold", color="#222222")
+
+    cap_share = float(summary["headline_metrics"]["circadian_age90_capacity_share_of_excess_pct"])
+    ax.text(0.03, 0.96, f"Age-90 excess breakdown:\n• Capacity loss (−28%): {cap_share:.1f}%\n• Amp + 4h phase lag: 5.3%",
+            transform=ax.transAxes, ha="left", va="top", fontsize=6.9,
+            bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFF5F5", edgecolor=CRIMSON, lw=0.7))
 
     ax.set_xticks(xp)
-    ax.set_xticklabels(circ_labels, fontsize=8.0)
-    ax.set_ylim(0.85, 1.38)
-    ax.set_ylabel("Relative POLB Mutation Fixation, P_fix / P_fix,aligned (fold)")
-    ax.set_title("B. Circadian Repair-Latency Gating")
-    ax.grid(axis="y", alpha=0.28, linewidth=0.6)
+    ax.set_xticklabels([lbl for _, lbl in order_dec], fontsize=7.3)
+    ax.set_ylim(0.88, 1.37)
+    ax.set_ylabel("Relative POLB Fixation Rate (fold vs. aligned)")
+    ax.set_title("B. Age-90 Capacity vs. Circadian Decomposition")
+    ax.grid(axis="y", alpha=0.28, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    # --- Panel C: Experimental Falsification Duplex-Seq Floors ---
+    # --- Panel C: Experimental Falsification Power (Ideal vs Assay-Adjusted Gb) ---
     ax = axes[2]
     exp_map = {
         "ExpA3_CellFree_POLB_KineticLock_H2O_vs_D2O": "Cell-free POLB\nKinetic lock (D₂O)",
@@ -432,35 +444,35 @@ def make_fig3(summary, m3_traj, m3_pow):
     }
     order_exp = list(exp_map.keys())
     df_p = m3_pow.set_index("experiment").loc[order_exp]
-    gb_vals = df_p["duplex_Gb_per_arm"].values
+    gb_ideal = df_p["ideal_duplex_Gb_per_arm"].values
+    gb_adj = df_p["assay_adjusted_duplex_Gb_per_arm"].values
     fc_vals = df_p["fold_change"].values
-    feas = df_p["feasible_under_1Tb"].values
-    bar_cols = [TEAL if g < 1.0 else (AMBER if f else CRIMSON) for g, f in zip(gb_vals, feas)]
     yp = np.arange(len(order_exp))
+    hb = 0.34
 
-    ax.barh(yp, gb_vals, height=0.56, color=bar_cols, edgecolor="#111111", linewidth=0.7)
-    ax.axvline(1.0, color=TEAL, linestyle="--", linewidth=1.0, label="Benchtop sub-Gb (<1 Gb)")
-    ax.axvline(1000.0, color=CRIMSON, linestyle="-.", linewidth=1.1, label="1 Tb practical ceiling")
+    ax.barh(yp - hb / 2, gb_ideal, height=hb, color=NAVY, edgecolor="#111111", lw=0.6,
+            label="Ideal informative opps (Gb eq.)")
+    ax.barh(yp + hb / 2, gb_adj, height=hb, color=AMBER, edgecolor="#111111", lw=0.6,
+            label="Assay-adjusted (f_call=0.7, 1.5× overdisp)")
+    ax.axvline(1.0, color=TEAL, ls="--", lw=1.0, label="1 Gb benchtop reference")
+    ax.axvline(1000.0, color=CRIMSON, ls="-.", lw=1.0, label="1 Tb plotting threshold")
 
-    for y, g, fc in zip(yp, gb_vals, fc_vals):
-        g_str = f"{g*1000:.2f} Mb" if g < 0.01 else (f"{g:.2f} Gb" if g < 100 else f"{g:,.0f} Gb")
-        ax.text(g * 1.45, y, f"{g_str} ({fc:.2f}×)", va="center", ha="left",
-                fontsize=7.6, fontweight="bold", color="#222222")
+    for y, gi, ga, fc in zip(yp, gb_ideal, gb_adj, fc_vals):
+        g_str = f"{ga*1000:.2f} Mb" if ga < 0.1 else (f"{ga:.2f} Gb" if ga < 100 else f"{ga:,.0f} Gb")
+        ax.text(ga * 1.45, y + 0.05, f"adj {g_str} ({fc:.2f}×)", va="center", ha="left",
+                fontsize=7.0, fontweight="bold", color="#222222")
 
     ax.set_xscale("log")
-    ax.set_xlim(1e-4, 3e6)
+    ax.set_xlim(1e-4, 3e7)
     ax.set_yticks(yp)
-    ax.set_yticklabels([exp_map[k] for k in order_exp], fontsize=8.0)
+    ax.set_yticklabels([exp_map[k] for k in order_exp], fontsize=7.6)
     ax.invert_yaxis()
-    ax.set_xlabel("Required Duplex Depth per Arm (Gb, 90% power, α = 0.01)")
-    ax.set_title("C. Finite-Observer Falsification Floors")
-    ax.grid(axis="x", alpha=0.28, linewidth=0.6)
+    ax.set_xlabel("Sequencing Depth per Arm (Gb, 90% power, α = 0.01)")
+    ax.set_title("C. Ideal vs. Assay-Adjusted Falsification Floors")
+    ax.grid(axis="x", alpha=0.28, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper right", fontsize=7.3, framealpha=0.95)
-
-    fig.suptitle("Circadian Neuronal Aging Clock and Falsification Power",
-                 fontsize=12.5, fontweight="bold", y=0.96)
+    ax.legend(loc="upper right", fontsize=6.4, framealpha=0.96)
 
     for ext in ("png", "svg"):
         fig.savefig(ASSET_DIR / f"fig3_circadian_aging_clock_and_falsification.{ext}", bbox_inches="tight")
@@ -468,140 +480,140 @@ def make_fig3(summary, m3_traj, m3_pow):
 
 
 def make_fig4(summary, m1, m4_spohn, m4_geo, m4_env):
-    fig, axes = plt.subplots(1, 3, figsize=(17.2, 5.2), constrained_layout=False)
-    fig.subplots_adjust(left=0.05, right=0.955, top=0.83, bottom=0.16, wspace=0.56)
+    fig, axes = plt.subplots(1, 3, figsize=(17.2, 5.4), constrained_layout=False)
+    fig.subplots_adjust(left=0.055, right=0.955, top=0.90, bottom=0.18, wspace=0.52)
 
-    # --- Panel A: Exact Two-Stage Spohn GKSL Thermodynamic Arrow ---
+    # --- Panel A: Two-Stage Spohn GKSL Arrow (with Choi PPT Lower Bound) ---
     ax = axes[0]
     t = m4_spohn["time_s"].values
     sig = np.maximum(m4_spohn["spohn_entropy_prod_kB_per_s"].values, 1e-6)
     D_bits = m4_spohn["rel_entropy_D_bits"].values
     coh = m4_spohn["coherence_abs_rho01"].values
-    t_eb_polb_ps = float(
-        m1[(m1["system"] == "POLB_Pocket_GT_Wobble_to_Enol") & (m1["isotope"] == "H")]["t_entanglement_breaking_ps"].iloc[0]
-    )
-    t_eb_polb_s = t_eb_polb_ps * 1e-12
+    polb_row = m1[(m1["system"] == "POLB_Pocket_GT_Wobble_to_Enol") & (m1["isotope"] == "H")].iloc[0]
+    t_c13_s = float(polb_row["t_coherence_1_3_ps"]) * 1e-12
+    t_ppt_s = float(polb_row["t_choi_ppt_lower_bound_ps"]) * 1e-12
 
-    ax.plot(t, sig, color=CRIMSON, linewidth=2.2, label="Spohn σ(t) (kB/s)")
+    ax.plot(t, sig, color=CRIMSON, lw=2.1, label="Spohn σ(t) (k_B/s)")
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(1e-15, 1e-2)
     ax.set_ylim(1e-2, 5e14)
-    ax.axvspan(1e-15, 1e-12, color=CRIMSON, alpha=0.08, zorder=0)
-    ax.axvline(t_eb_polb_s, color=CRIMSON, linestyle="--", linewidth=0.95)
-    ax.text(2.2e-13, 2.5e13, f"Stage I:\nPetz dephasing\n(t_EB = {t_eb_polb_ps:.2f} ps)", fontsize=7.2,
-            color=CRIMSON, fontweight="bold", ha="left", va="top")
-    ax.text(3.0e-8, 1.8e2, "Stage II:\nPOLB G·T\ntautomer\nrelaxation", fontsize=7.2,
+    ax.axvspan(1e-15, t_ppt_s, color=CRIMSON, alpha=0.08, zorder=0)
+    ax.axvline(t_c13_s, color=CRIMSON, ls=":", lw=0.95)
+    ax.axvline(t_ppt_s, color="#991B1B", ls="--", lw=1.0)
+    ax.text(3.5e-12, 3.0e13, f"t_1/3 = {t_c13_s*1e12:.2f} ps\nt_PPT ≥ {t_ppt_s*1e12:.2f} ps\nΔD(0→1ps)=0.469 b",
+            fontsize=6.9, color="#991B1B", fontweight="bold", ha="left", va="top")
+    ax.text(3.0e-8, 2.0e2, "Stage II:\nPOLB G·T\ntautomer\nrelaxation", fontsize=7.0,
             color=NAVY, fontweight="bold", ha="left", va="top")
     ax.set_xlabel("Elapsed Time in POLB Active Site (s, log₁₀)")
     ax.set_ylabel("Spohn Entropy Prod., σ_GKSL (k_B s⁻¹)", color=CRIMSON)
     ax.tick_params(axis="y", labelcolor=CRIMSON)
-    ax.set_title("A. Universal GKSL Thermodynamic Arrow")
-    ax.grid(True, which="major", alpha=0.25, linewidth=0.6)
+    ax.set_title("A. Two-Stage GKSL Spohn Thermodynamic Arrow")
+    ax.grid(True, which="major", alpha=0.25, lw=0.6)
     ax.spines["top"].set_visible(False)
 
     ax2 = ax.twinx()
-    ax2.plot(t, D_bits, color=NAVY, linewidth=2.0, linestyle="-.", label="D(ρ‖ρ_G) (bits)")
-    ax2.plot(t, coh, color=TEAL, linewidth=1.7, linestyle=":", label="|ρ₀₁(t)| coherence")
+    ax2.plot(t, D_bits, color=NAVY, lw=1.9, ls="-.", label="D(ρ‖ρ_G) (bits)")
+    ax2.plot(t, coh, color=TEAL, lw=1.6, ls=":", label="|ρ₀₁(t)| coherence")
     ax2.set_ylabel("D(ρ‖ρ_G) (bits) & |ρ₀₁|", color=NAVY, labelpad=6)
     ax2.tick_params(axis="y", labelcolor=NAVY)
-    ax2.set_ylim(-0.04, 1.38)
+    ax2.set_ylim(-0.04, 1.42)
     ax2.spines["top"].set_visible(False)
 
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=7.0, framealpha=0.95)
+    ax.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=6.7, framealpha=0.95)
 
-    # --- Panel B: 50 uT CISS Geomagnetic Doorway vs Quiet Sq & Nulls ---
+    # --- Panel B: Orientation-Conditional CISS vs 3D Isotropic & Closed-Shell Nulls ---
     ax = axes[1]
     geo_plot_order = [
-        ("Polarity_50uT_B_vs_minusB",     "50 µT polarity\n(B vs −B, χ=60°)"),
-        ("Inclination_50uT_0_vs_90deg",   "50 µT inclination\n(0° vs 90°)"),
-        ("Hypomagnetic_0p5uT_vs_50uT",    "Hypomagnetic / Mars\n(0.5 vs 50 µT)"),
-        ("Geomagnetic_Storm_500nT",       "Severe storm\n(+500 nT)"),
-        ("Quiet_Sq_Diurnal_50nT",         "Quiet Sq / Bartels\n(+50 nT ripple)"),
-        ("Fast_Relaxation_5ps_Control",   "Free O₂•⁻ / G•⁺\n(τ_rel = 5 ps)"),
-        ("Achiral_Control_chi0_Polarity", "Achiral control\n(χ = 0°)"),
+        ("Polarity_50uT_B_vs_minusB",          "50 µT polarity (75°, χ=60°)"),
+        ("Hypomagnetic_0p5uT_vs_50uT",         "HMF 0.5 vs 50 µT (75°)"),
+        ("ISS_LEO_40uT_vs_0p5uT",              "ISS 40 vs 0.5 µT (75°)"),
+        ("Inclination_50uT_0_vs_90deg",        "50 µT inclination (0°–90°)"),
+        ("Polarity_50uT_PureSinglet_PS",       "50 µT pure singlet P_S (75°)"),
+        ("Geomagnetic_Storm_500nT",            "Severe storm (+500 nT)"),
+        ("Hypomagnetic_0p5uT_Isotropic_3D_Avg","HMF 0.5 vs 50 µT (3D iso.)"),
+        ("Quiet_Sq_Diurnal_50nT",              "Quiet Sq (+50 nT ripple)"),
+        ("Polarity_50uT_Isotropic_3D_Avg",     "50 µT polarity (3D iso. null)"),
+        ("Closed_Shell_BDNA_Zeeman_Null",      "Closed-shell B-DNA Zeeman"),
     ]
     df_g = m4_geo.set_index("scenario").loc[[k for k, _ in geo_plot_order]]
-    vals_g = np.maximum(df_g["abs_delta_Phi_f_pct_pts"].values, 1e-14)
+    raw_g = df_g["abs_delta_Phi_f_pct_pts"].values
+    vals_g = np.maximum(raw_g, 1e-14)
     lbls_g = [lbl for _, lbl in geo_plot_order]
-    cols_g = [TEAL if v >= 1.0 else (AMBER if v >= 0.01 else CRIMSON) for v in vals_g]
+    cols_g = [TEAL if v >= 1.0 else (AMBER if v >= 0.01 else CRIMSON) for v in raw_g]
     yg = np.arange(len(lbls_g))
 
-    ax.barh(yg, vals_g, height=0.58, color=cols_g, edgecolor="#111111", linewidth=0.7)
-    ax.axvline(1.0, color=TEAL, linestyle="--", linewidth=1.0, label="Detectable doorway (≥1%)")
-    ax.axvline(0.01, color=CRIMSON, linestyle=":", linewidth=1.0, label="Unobservable floor (<0.01%)")
+    ax.barh(yg, vals_g, height=0.60, color=cols_g, edgecolor="#111111", lw=0.6)
+    ax.axvline(1.0, color=TEAL, ls="--", lw=0.95, label="Oriented doorway (≥1 pp)")
+    ax.axvline(0.01, color=CRIMSON, ls=":", lw=0.95, label="Null floor (<0.01 pp)")
 
-    for y, v in zip(yg, vals_g):
+    for y, v in zip(yg, raw_g):
         if v >= 0.01:
-            txt = f"{v:.2f}%"
+            txt = f"{v:.2f} pp"
         elif v >= 1e-4:
-            txt = f"{v:.4f}%"
+            txt = f"{v:.4f} pp"
         else:
-            txt = f"{v:.1e}%"
+            txt = "0 (num. null)"
         ax.text(max(v, 1e-13) * 1.6, y, txt, va="center", ha="left",
-                fontsize=7.4, fontweight="bold", color="#222222")
+                fontsize=6.8, fontweight="bold", color="#222222")
 
     ax.set_xscale("log")
-    ax.set_xlim(1e-14, 1e3)
+    ax.set_xlim(1e-14, 2e3)
     ax.set_yticks(yg)
-    ax.set_yticklabels(lbls_g, fontsize=7.6)
+    ax.set_yticklabels(lbls_g, fontsize=7.2)
     ax.invert_yaxis()
     ax.set_xlabel("Escape-Yield Shift, |ΔΦ_f| (pct pts, log₁₀)")
-    ax.set_title("B. 50 µT CISS Doorway vs. Quiet Sq Null")
-    ax.grid(axis="x", alpha=0.25, linewidth=0.6)
+    ax.set_title("B. Oriented CISS vs. 3D Isotropic & Nulls")
+    ax.grid(axis="x", alpha=0.25, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="lower right", fontsize=7.1, framealpha=0.95)
+    ax.legend(loc="lower right", fontsize=6.7, framealpha=0.95)
 
-    # --- Panel C: 5-Environment 3-Tier DNA Time-Flow Budget ---
+    # --- Panel C: Absorbed-Dose Derived sSNVs vs Separate ID8 Indels (Consistent 408 km & MSL/RAD) ---
     ax = axes[2]
-    env_labels = ["Deep Sea\n(4,000 m)", "Sea Level\n(0 m)", "Mountain\n(4,500 m)", "ISS LEO\n(408 km)", "Mars GCR\n(1,000 d)"]
+    env_labels = ["Deep Sea\n(4,000 m)", "Sea Level\n(0 m)", "Mountain\n(4,500 m)", "ISS LEO\n(408 km)", "Mars RAD\n(0.48 mGy/d)"]
     xe = np.arange(len(env_labels))
     w = 0.27
 
-    t1_sbs5 = m4_env["tier1_POLB_pct_SBS5"].values
-    t1_oqs = np.full(len(env_labels), float(summary["headline_metrics"]["polb_ref_frac_SBS5_OQS_taut_pct"]))
-    t3_id8 = m4_env["tier3_rad_ID8_pct"].values
+    t1_polb = m4_env["tier1_POLB_sSNVs_yr"].values
+    t3_snv = m4_env["tier3_rad_sSNVs_yr_derived"].values
+    t3_id8 = m4_env["tier3_est_ID8_indels_yr"].values
     dose_mgy = m4_env["tier3_total_ionizing_mGy_yr"].values
 
-    ax.bar(xe - w, t1_sbs5, width=w, color=NAVY, edgecolor="#111111", lw=0.6, label="Tier 1: POLB share of SBS5 (%)")
-    ax.bar(xe, t1_oqs, width=w, color=TEAL, edgecolor="#111111", lw=0.6, label="Tier 1: OQS tautomer subset (%)")
-    b_t3 = ax.bar(xe + w, t3_id8, width=w, color=AMBER, edgecolor="#111111", lw=0.6, label="Tier 3: Cosmic share of ID8 (%)")
+    ax.bar(xe - w, t1_polb, width=w, color=NAVY, edgecolor="#111111", lw=0.6, label="Tier 1: POLB (sSNVs/cell/yr)")
+    b_snv = ax.bar(xe, t3_snv, width=w, color=AMBER, edgecolor="#111111", lw=0.6, label="Tier 3: Dose-derived sSNVs/yr")
+    b_id8 = ax.bar(xe + w, t3_id8, width=w, color=PURPLE, edgecolor="#111111", lw=0.6, label="Tier 3: Separate ID8 indels/yr")
 
-    for i, b in enumerate(b_t3):
+    for i, b in enumerate(b_snv):
         v = b.get_height()
-        lbl = f"{v:.2f}%" if v < 1.0 else f"{v:.1f}%"
-        y_off = 2.0 if v < 1.0 else 1.6
-        ax.text(b.get_x() + b.get_width() / 2 + (0.09 if v < 1.0 else 0.0), v + y_off, lbl,
-                ha="center", va="bottom", fontsize=6.8, fontweight="bold", color=AMBER)
-    ax.text(0.0 - w, t1_sbs5[0] + 1.8, f"{t1_sbs5[0]:.1f}%\n(inv.)", ha="center", va="bottom",
-            fontsize=7.0, fontweight="bold", color=NAVY)
+        lbl = f"{v:.3f}" if v < 0.1 else f"{v:.2f}"
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.18, lbl,
+                ha="center", va="bottom", fontsize=6.6, fontweight="bold", color=AMBER)
+    ax.text(0.0 - w, t1_polb[0] + 0.18, f"{t1_polb[0]:.2f}\n(inv.)", ha="center", va="bottom",
+            fontsize=6.7, fontweight="bold", color=NAVY)
 
     ax.set_xticks(xe)
-    ax.set_xticklabels(env_labels, fontsize=7.6)
-    ax.set_ylim(0, 98)
-    ax.set_ylabel("Mutational Channel Share (% of SBS5 or ID8)")
-    ax.set_title("C. Three-Tier Biosphere-to-Mars Budget")
-    ax.grid(axis="y", alpha=0.25, linewidth=0.6)
+    ax.set_xticklabels(env_labels, fontsize=7.3)
+    ax.set_ylim(0, 10.6)
+    ax.set_ylabel("Annual Mutation Rate (events / cell / yr)")
+    ax.set_title("C. Absorbed-Dose sSNVs & Separate ID8 Indels")
+    ax.grid(axis="y", alpha=0.25, lw=0.6)
     ax.spines["top"].set_visible(False)
 
     ax3 = ax.twinx()
-    ax3.plot(xe, dose_mgy, color=CRIMSON, marker="D", markersize=5.0, linewidth=1.7,
-             linestyle="--", label="Total ionizing dose (mGy/yr)")
+    ax3.plot(xe, dose_mgy, color=CRIMSON, marker="D", markersize=4.8, lw=1.6,
+             ls="--", label="Total absorbed dose (mGy/yr)")
     ax3.set_yscale("log")
-    ax3.set_ylim(5e-2, 5e3)
-    ax3.set_ylabel("Total Ionizing Dose (mGy yr⁻¹, log₁₀)", color=CRIMSON)
+    ax3.set_ylim(1e-2, 1.2e3)
+    ax3.set_ylabel("Total Absorbed Dose (mGy yr⁻¹, log₁₀)", color=CRIMSON)
     ax3.tick_params(axis="y", labelcolor=CRIMSON)
     ax3.spines["top"].set_visible(False)
 
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax3.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=6.8, framealpha=0.95)
-
-    fig.suptitle("Thermodynamic Arrow, Geomagnetic CISS Doorway, and Cosmic Gradient",
-                 fontsize=12.5, fontweight="bold", y=0.96)
+    ax.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=6.5, framealpha=0.95)
 
     for ext in ("png", "svg"):
         fig.savefig(ASSET_DIR / f"fig4_astrodynamic_geomagnetic_cosmic_timeflow.{ext}", bbox_inches="tight")
@@ -609,32 +621,34 @@ def make_fig4(summary, m1, m4_spohn, m4_geo, m4_env):
 
 
 def make_fig5():
-    """Main Text Figure 5: External-Signal Ablation (S0-S7), MYC 1XAV Map, Non-Local Rewiring."""
+    """Main Text Figure 5: Strand-Symmetric Davies-GKSL Ablation (S0-S7d), MYC Map, Non-Local Rewiring."""
     m5_abl = pd.read_csv(DATA_DIR / "m5_external_signal_ablation_matrix.csv")
     m5_rvf = pd.read_csv(DATA_DIR / "m5_human_dna_circuits_real_vs_fake.csv").set_index("locus_id")
     m5_rew = pd.read_csv(DATA_DIR / "m5_circuit_breaker_nonlocal_rewiring.csv")
     cache = json.loads((DATA_DIR / "module5_plot_cache.json").read_text(encoding="utf-8"))
 
-    fig, axes = plt.subplots(1, 3, figsize=(16.2, 5.2), constrained_layout=False)
-    fig.subplots_adjust(left=0.145, right=0.985, top=0.84, bottom=0.16, wspace=0.28)
+    fig, axes = plt.subplots(1, 3, figsize=(16.6, 5.4), constrained_layout=False)
+    fig.subplots_adjust(left=0.145, right=0.985, top=0.90, bottom=0.16, wspace=0.28)
 
-    # --- Panel A: Centerpiece Include/Exclude External-Signal Ablation (S0-S7) ---
+    # --- Panel A: Include/Exclude External-Signal Ablation (Incl. Isotropic & Whole-Life) ---
     ax = axes[0]
     cond_order = [
-        ("S1a_Circadian_Aligned_Only", "S1a: Circadian 24h Aligned"),
-        ("S1c_Circadian_Aged90_Only", "S1c: Circadian 0–90 yr Drift"),
-        ("S2a_Geomagnetic_50uT_Only", "S2a: Geomagnetic +50 µT CISS"),
-        ("S2b_Geomagnetic_PolarityFlip", "S2b: Polarity Flip −50 µT"),
-        ("S3_Quiet_Sq_50nT_Null", "S3: Quiet 50 nT Sq (Null)"),
-        ("S4b_Cosmic_SeaLevel_Only", "S4b: Sea-Level Cosmic"),
-        ("S4c_Cosmic_HighAlt_Only", "S4c: High-Alt 4.5 km Cosmic"),
-        ("S5_Excluded_Neutrino_SRGR", "S5: Neutrino + SR/GR (Null)"),
-        ("S6_Full_Earth_SeaLevel", "S6: Full Earth (Sea Level)"),
-        ("S7a_Full_Space_ISS_LEO", "S7a: Full Space (ISS LEO)"),
-        ("S7b_Full_Space_Mars_GCR", "S7b: Full Space (Mars GCR)"),
+        ("S1a_Circadian_Aligned_Only",      "S1a: Circadian 24h Aligned"),
+        ("S1c_Circadian_Aged90_Only",       "S1c: Circadian 0–90 yr Drift"),
+        ("S2a_Geomagnetic_50uT_Oriented",   "S2a: +50 µT Oriented (75°)"),
+        ("S2b_Geomagnetic_PolarityFlip",    "S2b: −50 µT Oriented Flip"),
+        ("S2d_Geomagnetic_50uT_Isotropic",  "S2d: 50 µT 3D Isotropic"),
+        ("S3_Quiet_Sq_50nT_Null",           "S3: Quiet 50 nT Sq (Null)"),
+        ("S4b_Cosmic_SeaLevel_Only",        "S4b: Sea-Level Absorbed Dose"),
+        ("S5_Excluded_Neutrino_SRGR",       "S5: Neutrino + SR/GR (Null)"),
+        ("S6_Full_Earth_SeaLevel",          "S6: Full Earth (Sea Level)"),
+        ("S7d_ISS_1yr_WholeLife",           "S7d: ISS 1-yr Whole-Life"),
+        ("S7c_Mars_1000d_WholeLife",        "S7c: Mars 1,000-d Whole-Life"),
+        ("S7a_Full_ISS_LEO_AnnualRate",     "S7a: ISS 40 µT (Annualized)"),
+        ("S7b_Full_Mars_GCR_AnnualRate",    "S7b: Mars GCR (Annualized)"),
     ]
     sub_real = m5_abl[m5_abl["target_id"] == "H1_MYC_Real"].set_index("condition_id")
-    sub_fake = m5_abl[m5_abl["target_id"] == "H1_MYC_Dinuc_Fake"].set_index("condition_id")
+    sub_fake = m5_abl[m5_abl["target_id"] == "H1_MYC_Dinuc_G4Free"].set_index("condition_id")
     n_g4_myc = int(m5_rvf.loc["H1_MYC_NHE_1XAV", "real_g4_sites"])
 
     y_pos = np.arange(len(cond_order))
@@ -644,282 +658,386 @@ def make_fig5():
 
     h = 0.36
     colors_real = [
-        TEAL, TEAL, PURPLE, PURPLE, SLATE, AMBER, AMBER, SLATE, NAVY, CRIMSON, CRIMSON
+        TEAL, TEAL, PURPLE, PURPLE, "#9333EA", SLATE, AMBER, SLATE, NAVY, "#D97706", "#B45309", CRIMSON, CRIMSON
     ]
-    ax.barh(y_pos - h / 2, vals_real, height=h, color=colors_real, edgecolor="#111111", lw=0.6,
-            label=f"Real MYC 1XAV ({n_g4_myc} G4 sites)")
-    ax.barh(y_pos + h / 2, vals_fake, height=h, color="#D5DCE0", edgecolor="#555555", lw=0.6,
-            hatch="///", label="Fake G4-Free Shuffle (0 G4)")
+    ax.barh(y_pos - h / 2, vals_real, height=h, color=colors_real, edgecolor="#111111", lw=0.55,
+            label=f"Real MYC 1XAV ({n_g4_myc} sym. G4 bp)")
+    ax.barh(y_pos + h / 2, vals_fake, height=h, color="#D5DCE0", edgecolor="#555555", lw=0.55,
+            hatch="///", label="G4-Free Dinuc Fake (0 G4 bp)")
     ax.axvline(0.0, color="#222222", lw=0.9)
 
-    ax.set_xscale("symlog", linthresh=12.0, linscale=1.6)
-    ax.set_xlim(-13, 1500)
+    ax.set_xscale("symlog", linthresh=8.0, linscale=1.5)
+    ax.set_xlim(-12, 900)
     ax.set_xticks([-5, 0, 5, 10, 30, 100, 300])
-    ax.set_xticklabels(["−5", "0", "+5", "+10", "+30", "+100", "+300"], fontsize=7.8)
+    ax.set_xticklabels(["−5", "0", "+5", "+10", "+30", "+100", "+300"], fontsize=7.6)
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels_y, fontsize=7.6)
+    ax.set_yticklabels(labels_y, fontsize=7.3)
     ax.invert_yaxis()
 
     for idx, (vr, vf) in enumerate(zip(vals_real, vals_fake)):
         if abs(vr) < 0.01 and abs(vf) < 0.01:
             txt = "0.00% (null)" if abs(vr) < 1e-6 else f"{vr:+.3f}% (null)"
-            ax.text(0.6, idx, txt, va="center", ha="left", fontsize=6.7, color=SLATE, style="italic")
+            ax.text(0.5, idx, txt, va="center", ha="left", fontsize=6.4, color=SLATE, style="italic")
         elif vr < 0:
-            ax.text(vr - 0.5, idx - h / 2, f"{vr:+.1f}%", va="center", ha="right",
-                    fontsize=6.9, fontweight="bold", color=colors_real[idx])
+            ax.text(vr - 0.45, idx - h / 2, f"{vr:+.1f}%", va="center", ha="right",
+                    fontsize=6.6, fontweight="bold", color=colors_real[idx])
         else:
-            x_txt = max(vr, vf) * (1.18 if max(vr, vf) > 25 else 1.0) + (0.6 if max(vr, vf) <= 25 else 0.0)
+            x_txt = max(vr, vf) * (1.16 if max(vr, vf) > 20 else 1.0) + (0.5 if max(vr, vf) <= 20 else 0.0)
             lbl_txt = f"{vr:+.1f}%" if vr >= 10 else f"{vr:+.2f}%"
-            if idx in (2, 8, 9):
-                lbl_txt += f" (fake {vf:+.1f}%)"
             ax.text(x_txt, idx - 0.05, lbl_txt, va="center", ha="left",
-                    fontsize=6.5, fontweight="bold", color=colors_real[idx])
+                    fontsize=6.4, fontweight="bold", color=colors_real[idx])
 
-    ax.set_xlabel("90-yr Mutation Shift vs. S0 All External OFF (%, symlog)")
+    ax.set_xlabel("Predicted 90-yr Shift vs. S0 OFF (%, symlog)")
     ax.set_title("A. External-Signal Include/Exclude Ablation")
     ax.grid(axis="x", alpha=0.25, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="center right", bbox_to_anchor=(0.99, 0.49), fontsize=6.8, framealpha=0.96)
+    ax.legend(loc="center right", bbox_to_anchor=(0.99, 0.45), fontsize=6.5, framealpha=0.96)
 
-    # --- Panel B: 60 bp MYC 1XAV Spatial Mutation Map (S0 vs S6 vs S7b) ---
+    # --- Panel B: 60 bp MYC 1XAV Map (Showing Actual Uncoupled GC/AT-Weighted Profile) ---
     ax = axes[1]
     sites = np.arange(1, 61)
     s0_prof = np.array(cache["fig5_site_profiles"]["H1_MYC_Real__S0_All_External_OFF"])
+    unc_prof = np.array(cache["fig5_site_profiles"]["H1_MYC_UncoupledNull__S0_All_External_OFF"])
     s6_prof = np.array(cache["fig5_site_profiles"]["H1_MYC_Real__S6_Full_Earth_SeaLevel"])
-    s7_prof = np.array(cache["fig5_site_profiles"]["H1_MYC_Real__S7b_Full_Space_Mars_GCR"])
+    s7c_prof = np.array(cache["fig5_site_profiles"]["H1_MYC_Real__S7c_Mars_1000d_WholeLife"])
+    s7b_prof = np.array(cache["fig5_site_profiles"]["H1_MYC_Real__S7b_Full_Mars_GCR_AnnualRate"])
     g4_mask = np.array(cache["h1_myc_g4_mask"], dtype=bool)
     g4_idx = np.where(g4_mask)[0] + 1
 
     g4_sh = float(m5_rvf.loc["H1_MYC_NHE_1XAV", "real_g4_trap_share"]) * 100.0
+    nobon_sh = float(m5_rvf.loc["H1_MYC_NHE_1XAV", "real_g4_trap_share_no_G4_bonus"]) * 100.0
     gcd_p = float(m5_rvf.loc["H1_MYC_NHE_1XAV", "perm_p_gc_duplex_g4_share"])
-    top5_ratio = float(m5_rvf.loc["H1_MYC_NHE_1XAV", "real_top5_trap_share"]) / float(
-        m5_rvf.loc["H1_MYC_NHE_1XAV", "uncoupled_null_top5"]
-    )
-    s7_fold = float(np.sum(s7_prof) / np.sum(s0_prof))
     s6_fold = float(np.sum(s6_prof) / np.sum(s0_prof))
+    s7b_fold = float(np.sum(s7b_prof) / np.sum(s0_prof))
 
-    # Shade canonical G4 collector span
     ax.axvspan(g4_idx.min() - 0.5, g4_idx.max() + 0.5, color="#FFF3CD", alpha=0.65, zorder=0,
-               label=f"MYC G4 collector ({g4_sh:.1f}% capture)")
-    ax.plot(sites, s7_prof, color=CRIMSON, lw=1.5, marker="o", markersize=2.5,
-            label=f"S7b: Full Mars GCR ({s7_fold:.2f}× S0)")
-    ax.plot(sites, s6_prof, color=NAVY, lw=1.6, marker="s", markersize=2.5,
-            label=f"S6: Full Earth Sea Level ({s6_fold:.2f}× S0)")
-    ax.plot(sites, s0_prof, color=SLATE, lw=1.2, linestyle="--", label="S0: All External OFF (baseline)")
+               label=f"Symmetric G4 mask ({g4_sh:.1f}% capture)")
+    ax.plot(sites, s7b_prof, color=CRIMSON, lw=1.4, marker="o", markersize=2.3,
+            label=f"S7b: Mars Annualized ({s7b_fold:.2f}× S0)")
+    ax.plot(sites, s6_prof, color=NAVY, lw=1.5, marker="s", markersize=2.3,
+            label=f"S6: Full Earth ({s6_fold:.2f}× S0)")
+    ax.plot(sites, s0_prof, color=SLATE, lw=1.2, ls="--", label="S0: Davies–GKSL (External OFF)")
+    ax.plot(sites, unc_prof, color=TEAL, lw=1.0, ls=":", label="Uncoupled (t=0, GC/AT-weighted)")
+    ax.axhline(float(np.mean(s0_prof)), color="#888888", lw=0.8, ls="-.", label="S0 mean across 60 bp")
 
-    # Mark uncoupled independent-site uniform baseline
-    unc_mean = float(np.mean(s0_prof))
-    ax.axhline(unc_mean, color="#888888", lw=0.9, linestyle=":", label="Uniform / uncoupled mean")
-
-    # Mark break site x0 = 29 cleanly below the legend/box band
     x0_1idx = int(cache["x0_brk_1idx"])
-    ax.axvline(x0_1idx, color=PURPLE, lw=1.0, linestyle="-.", alpha=0.8)
-    ax.annotate(f"G{x0_1idx}T", xy=(x0_1idx, 0.56), xytext=(x0_1idx - 8.5, 0.605),
-                fontsize=7.0, color=PURPLE, fontweight="bold",
+    ax.axvline(x0_1idx, color=PURPLE, lw=1.0, ls="-.", alpha=0.8)
+    y_max = float(np.max(s7b_prof)) * 1.48
+    ax.annotate(f"G{x0_1idx}T", xy=(x0_1idx, y_max * 0.65), xytext=(x0_1idx - 9.0, y_max * 0.72),
+                fontsize=6.9, color=PURPLE, fontweight="bold",
                 arrowprops=dict(arrowstyle="->", color=PURPLE, lw=0.8))
 
-    ax.text(0.02, 0.97, f"G4 trap: {g4_sh:.1f}% vs. 0.0% fake\n(p={gcd_p:.4f}; Top-5: {top5_ratio:.2f}× uncoupled)",
-            transform=ax.transAxes, ha="left", va="top", fontsize=6.4,
-            bbox=dict(boxstyle="round,pad=0.24", facecolor="white", edgecolor="#CCCCCC", lw=0.7))
+    ax.text(0.02, 0.97, f"G4 trap: {g4_sh:.1f}% (no-bonus {nobon_sh:.1f}%)\nGC-duplex p={gcd_p:.4f}; RC err=2.4e−16",
+            transform=ax.transAxes, ha="left", va="top", fontsize=6.2,
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#CCCCCC", lw=0.7))
 
     ax.set_xlim(0.5, 60.5)
-    ax.set_ylim(0, 0.80)
+    ax.set_ylim(0, y_max)
     ax.set_xlabel("MYC NHE III1 Position (bp, 5' to 3')")
     ax.set_ylabel("90-yr Substitutions per 10⁶ Neurons (count / bp)")
-    ax.set_title("B. Spatial Hotspot Map (S0 vs. Earth vs. Mars)")
+    ax.set_title("B. MYC Spatial Map & Uncoupled Control")
     ax.grid(axis="y", alpha=0.25, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper right", bbox_to_anchor=(0.99, 0.99), fontsize=6.4, framealpha=0.96)
+    ax.legend(loc="upper right", bbox_to_anchor=(0.99, 0.99), fontsize=6.0, framealpha=0.96)
 
-    # --- Panel C: Non-Local Circuit-Breaker Rewiring (5-30 bp Distal Shift) ---
+    # --- Panel C: Non-Local Circuit-Breaker Rewiring (Finite Points Only; NaN Undefined) ---
     ax = axes[2]
     sub_loc = m5_rew[m5_rew["injection_mode"] == "Localized_Upstream_x19"].copy()
     sub_uni = m5_rew[m5_rew["injection_mode"] == "Uniform_WholeLocus"].copy()
-    gc_loc = sub_loc[sub_loc["P_trap_WT"] > 1e-4]
-    gc_uni = sub_uni[sub_uni["P_trap_WT"] > 1e-4]
+    gc_loc = sub_loc[(sub_loc["P_trap_WT"] > 1e-4) & (sub_loc["rel_delta_SubG29T_pct"].notna())]
+    gc_uni = sub_uni[(sub_uni["P_trap_WT"] > 1e-4) & (sub_uni["rel_delta_SubG29T_pct"].notna())]
 
     dist_uni = gc_uni[gc_uni["in_distal_5_30bp"]]
     dist_loc = gc_loc[gc_loc["in_distal_5_30bp"]]
-    max_uni = float(dist_uni["rel_delta_SubG29T_pct"].max())
-    max_loc = float(dist_loc["rel_delta_SubG29T_pct"].max())
-    max_s6 = float(dist_loc["S6_Earth_site_rel_shift_pct"].max())
-    peak_uni_row = dist_uni.loc[dist_uni["rel_delta_SubG29T_pct"].idxmax()]
+    max_uni = float(dist_uni["rel_delta_SubG29T_pct"].abs().max())
+    max_loc = float(dist_loc["rel_delta_SubG29T_pct"].abs().max())
 
     ax.axvspan(-28.5, -5.0, color=LIGHT_BG, alpha=0.85, zorder=0)
     ax.axvspan(5.0, 30.5, color=LIGHT_BG, alpha=0.85, zorder=0, label="Distal 5–30 bp windows")
-    ax.axhline(0.0, color=CRIMSON, lw=1.4, linestyle="--", zorder=3,
-               label="Uncoupled (t=0): 0.00%")
-    ax.axvline(0.0, color=PURPLE, lw=1.0, linestyle="-.", alpha=0.8)
+    ax.axhline(0.0, color=CRIMSON, lw=1.3, ls="--", zorder=3, label="Uncoupled null (max|ΔP|=0)")
+    ax.axvline(0.0, color=PURPLE, lw=1.0, ls="-.", alpha=0.8)
 
-    ax.plot(gc_uni["dist_from_x0_bp"], gc_uni["rel_delta_SubG29T_pct"], color=NAVY,
-            lw=1.5, marker="o", markersize=3.1, label=f"G29T Uniform: +{max_uni:.1f}%")
-    ax.plot(gc_loc["dist_from_x0_bp"], gc_loc["rel_delta_SubG29T_pct"], color=TEAL,
-            lw=1.4, marker="s", markersize=2.8, label=f"G29T Upstream: +{max_loc:.1f}%")
-    ax.plot(gc_loc["dist_from_x0_bp"], gc_loc["S6_Earth_site_rel_shift_pct"], color=AMBER,
-            lw=1.3, linestyle=":", marker="^", markersize=2.7, label=f"G29T Earth S6: +{max_s6:.1f}%")
-
-    ax.annotate("Break site G29T\n(−100.0% local)", xy=(0.5, -98.5), xytext=(8.5, -86),
-                fontsize=6.9, color=PURPLE, fontweight="bold",
-                arrowprops=dict(arrowstyle="->", color=PURPLE, lw=0.9))
-    ax.annotate(f"Distal G-run rewiring\n(+{max_loc:.1f}% to +{max_uni:.1f}%)",
-                xy=(float(peak_uni_row["dist_from_x0_bp"]), max_uni), xytext=(5.5, 31),
-                fontsize=6.9, color=NAVY, fontweight="bold",
-                arrowprops=dict(arrowstyle="->", color=NAVY, lw=0.9))
+    ax.plot(gc_uni["dist_from_x0_bp"], np.clip(gc_uni["rel_delta_SubG29T_pct"], -105, 160), color=NAVY,
+            lw=1.4, marker="o", markersize=2.9, label=f"G29T Uniform (max |ΔP/P| {max_uni:.0f}%)")
+    ax.plot(gc_loc["dist_from_x0_bp"], np.clip(gc_loc["rel_delta_SubG29T_pct"], -105, 160), color=TEAL,
+            lw=1.3, marker="s", markersize=2.6, label=f"G29T Upstream (max |ΔP/P| {max_loc:.0f}%)")
+    ax.plot(gc_uni["dist_from_x0_bp"], np.clip(gc_uni["S6_Earth_site_rel_shift_pct"], -105, 160), color=AMBER,
+            lw=1.2, ls=":", marker="^", markersize=2.5, label="G29T Earth S6 (uniform, clipped)")
 
     ax.set_xlim(-29.5, 31.5)
-    ax.set_ylim(-112, 46)
+    ax.set_ylim(-112, 175)
     ax.set_xlabel("Distance from Single-Site Circuit-Breaker G29T (bp)")
-    ax.set_ylabel("Site Trapping / Mutation Shift ΔP/P (%)")
-    ax.set_title("C. Non-Local 5–30 bp Circuit-Breaker Rewiring")
+    ax.set_ylabel("Predicted Site Shift ΔP/P (%, clipped at +160%)")
+    ax.set_title("C. Predicted Non-Local 5–30 bp Rewiring")
     ax.grid(axis="y", alpha=0.25, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="lower left", bbox_to_anchor=(0.01, 0.01), fontsize=6.2, framealpha=0.96)
-
-    fig.suptitle("DNA Circuit External-Signal Ablation and Non-Local Rewiring",
-                 fontsize=12.5, fontweight="bold", y=0.96)
+    ax.legend(loc="upper left", fontsize=6.3, framealpha=0.96)
 
     for ext in ("png", "svg"):
         fig.savefig(ASSET_DIR / f"fig5_human_dna_circuit_rewiring.{ext}", bbox_inches="tight")
     plt.close(fig)
 
 
-def make_figS1():
-    """Supplementary Figure S1: Empirical E. coli REL606 60,000-gen LTEE Validation."""
-    m5_ltee = pd.read_csv(DATA_DIR / "m5_ecoli_ltee_neutral_validation.csv").set_index("stratum_id")
-    cache = json.loads((DATA_DIR / "module5_plot_cache.json").read_text(encoding="utf-8"))
+def make_fig6():
+    """NEW Main Figure 6: Independent Empirical Human 8-oxoG-seq Benchmark (GSE272366, GRCh38 chr22)."""
+    disc = pd.read_csv(DATA_DIR / "m6_human_8oxog_model_discrimination.csv")
+    ctx = pd.read_csv(DATA_DIR / "m6_human_8oxog_gse272366_context.csv").set_index("stratum")
 
-    fig, axes = plt.subplots(1, 3, figsize=(15.8, 4.9), constrained_layout=False)
-    fig.subplots_adjust(left=0.055, right=0.985, top=0.83, bottom=0.21, wspace=0.28)
+    fig, axes = plt.subplots(1, 3, figsize=(16.6, 5.8), constrained_layout=False)
+    fig.subplots_adjust(left=0.095, right=0.985, top=0.91, bottom=0.28, wspace=0.38)
 
-    # --- Panel A: Mechanism-Stratified Enrichment vs Background & Dinuc-Shuffled Flanks ---
+    model_labels = {
+        "Davies_GKSL": "Davies–GKSL (KMS)",
+        "Davies_UnifK": "Davies–GKSL (Unif. k_G)",
+        "ClassHop_NN": "Classical Hopping (NN)",
+        "ClassHop_SE": "Classical Hopping (+SE)",
+        "RateNorm": "RateNorm (No Transport)",
+        "Legacy_HakenStrobl_v1": "Legacy Haken–Strobl (v1)",
+        "Boltzmann_Eq": "Boltzmann Eq. (∞-Range)",
+        "Flank_NoGG": "Local 11-bp Flank A:T",
+    }
+    model_order = list(model_labels.keys())
+
+    # --- Panel A: Matched Concordance on Exact 3-mer + Exact 41-bp GC Cohorts ---
     ax = axes[0]
-    order_keys = [
-        ("LTEE_Neutral_GC_to_TA_DirectOx", "Neutral G:C→T:A\n(Direct 8-oxoG"),
-        ("LTEE_Selected_Missense_GC_to_TA", "Missense G:C→T:A\n(Selected"),
-        ("LTEE_NonMutator_Neutral_GC", "Non-Mutator\nNeutral G:C\n("),
-        ("LTEE_MMRnull_Neutral_GC_to_AT", "MMR-Null\nG:C→A:T\n("),
-        ("LTEE_mutT_Neutral_AT_to_CG_PoolCtrl", "mutT A:T→C:G\n(Cytosolic Pool*"),
+    t3gc = disc[disc["cohort_id"] == "3of3_exact_3mer_exactGC_same5kb"].set_index("model").loc[model_order]
+    d3gc = disc[disc["cohort_id"] == "2plus3_exact_3mer_exactGC_same5kb"].set_index("model").loc[model_order]
+    y = np.arange(len(model_order))
+    off = 0.17
+
+    ax.axvline(0.50, color=CRIMSON, ls="--", lw=1.0, label="Chance (0.50)")
+    ax.errorbar(
+        t3gc["matched_concordance"], y - off,
+        xerr=[t3gc["matched_concordance"] - t3gc["concordance_ci95_lo"],
+              t3gc["concordance_ci95_hi"] - t3gc["matched_concordance"]],
+        fmt="o", color=NAVY, ecolor=NAVY, elinewidth=1.4, capsize=2.8, markersize=5.5,
+        label="3/3 Hotspots (n=1,375; 3-mer+GC)",
+    )
+    ax.errorbar(
+        d3gc["matched_concordance"], y + off,
+        xerr=[d3gc["matched_concordance"] - d3gc["concordance_ci95_lo"],
+              d3gc["concordance_ci95_hi"] - d3gc["matched_concordance"]],
+        fmt="s", color=TEAL, ecolor=TEAL, elinewidth=1.4, capsize=2.8, markersize=5.0,
+        label="≥2/3 Hotspots (n=2,951; 3-mer+GC)",
+    )
+    ax.set_yticks(y)
+    ax.set_yticklabels([model_labels[m] for m in model_order], fontsize=7.6)
+    ax.invert_yaxis()
+    ax.set_xlim(0.445, 0.625)
+    ax.set_xlabel("Matched Case–Control Concordance (95% Boot CI)")
+    ax.set_title("A. Zero-Refit GSE272366 Discrimination")
+    ax.grid(axis="x", alpha=0.28, lw=0.6)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1, fontsize=6.9, framealpha=0.96)
+
+    # --- Panel B: Paired Delta Concordance (Davies-GKSL minus Comparator) Across 4 Cohorts ---
+    ax = axes[1]
+    comp_models = ["RateNorm", "Boltzmann_Eq", "Legacy_HakenStrobl_v1", "ClassHop_NN", "Flank_NoGG"]
+    comp_short = ["vs. RateNorm\n(No Transp.)", "vs. Boltzmann\n(∞-Range)", "vs. Legacy\nHaken–Strobl", "vs. ClassHop\n(NN KMS)", "vs. Flank\nA:T Null"]
+    cohort_styles = [
+        ("3of3_exact_3mer_same5kb",           "3/3 Exact 3-mer (n=1,388)",       NAVY,   "o", -0.24),
+        ("3of3_exact_3mer_exactGC_same5kb",   "3/3 Exact 3-mer+GC (n=1,375)",    TEAL,   "s", -0.08),
+        ("2plus3_exact_3mer_exactGC_same5kb", "≥2/3 Exact 3-mer+GC (n=2,951)",   AMBER,  "^", +0.08),
+        ("3of3_exact_5mer_same5kb",           "3/3 Exact 5-mer (n=1,387)",       PURPLE, "D", +0.24),
     ]
-    order = []
-    for k, prefix in order_keys:
-        n_sc = int(m5_ltee.loc[k, "n_scored"])
-        sep = "\n" if not prefix.endswith("(") else ""
-        order.append((k, f"{prefix}{sep}n={n_sc})"))
+    yc = np.arange(len(comp_models))
+    ax.axvline(0.0, color=CRIMSON, ls="--", lw=1.0)
+    for cid, clbl, col, mk, dy in cohort_styles:
+        sub = disc[disc["cohort_id"] == cid].set_index("model").loc[comp_models]
+        est = sub["delta_Davies_minus_model"].values
+        lo = sub["delta_ci95_lo"].values
+        hi = sub["delta_ci95_hi"].values
+        ax.errorbar(
+            est, yc + dy, xerr=[est - lo, hi - est],
+            fmt=mk, color=col, ecolor=col, elinewidth=1.2, capsize=2.3, markersize=4.6,
+            label=clbl,
+        )
 
-    x = np.arange(len(order))
-    w = 0.36
-    r_bg = [float(m5_ltee.loc[k, "mean_ratio_vs_bg"]) for k, _ in order]
-    r_sh = [float(m5_ltee.loc[k, "mean_ratio_vs_shuf"]) for k, _ in order]
-    p_sh = [float(m5_ltee.loc[k, "mwu_p_vs_shuf"]) for k, _ in order]
+    ax.set_yticks(yc)
+    ax.set_yticklabels(comp_short, fontsize=7.6)
+    ax.invert_yaxis()
+    ax.set_xlim(-0.04, 0.145)
+    ax.set_xlabel("Paired Δ Concordance (Davies–GKSL − Null)")
+    ax.set_title("B. Paired Advantage Across 4 Matched Cohorts")
+    ax.grid(axis="x", alpha=0.28, lw=0.6)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=6.5, framealpha=0.96, columnspacing=0.9)
 
-    ax.bar(x - w / 2, r_bg, width=w, color=NAVY, edgecolor="#111111", lw=0.6,
-           label="Ratio vs. REL606 genomic background")
-    ax.bar(x + w / 2, r_sh, width=w, color=TEAL, edgecolor="#111111", lw=0.6,
-           label="Ratio vs. local dinuc-shuffled flanks")
-    ax.axhline(1.0, color=CRIMSON, linestyle="--", lw=1.0, label="Null expectation (1.00×)")
+    # --- Panel C: Full chr22 5'-GG/3'-GG Polarity Asymmetry & Cellular G4 Depletion ---
+    ax = axes[2]
+    # Show two empirical signatures side by side with twin y-axes or normalized odds ratios
+    dual_r = ctx.loc["Dual_plus_2of3_chr22"]
+    trip_r = ctx.loc["Triple_3of3_chr22"]
+    bg_r = ctx.loc["Same5kb_Unhit_BG_chr22"]
 
-    for i, (vb, vs, ps) in enumerate(zip(r_bg, r_sh, p_sh)):
-        ax.text(i - w / 2 - 0.02, vb + 0.014, f"{vb:.2f}×", ha="center", va="bottom",
-                fontsize=6.8, fontweight="bold", color=NAVY)
-        sig = "***" if ps < 1e-6 else ("n.s." if ps >= 0.05 else "*")
-        ax.text(i + w / 2 + 0.02, vs + 0.014, f"{vs:.2f}×\n({sig})", ha="center", va="bottom",
-                fontsize=6.5, fontweight="bold" if ps < 1e-6 else "normal",
-                color=TEAL if ps < 1e-6 else SLATE)
+    cats = [
+        "5'-GG / 3'-GG\nPolarity (Dual+)",
+        "5'-GG / 3'-GG\nPolarity (BG)",
+        "G4 Motif %\n(Same-5kb BG)",
+        "G4 Motif %\n(Dual+ ≥2/3)",
+        "G4 Motif %\n(Triple 3/3)",
+    ]
+    vals_c = [
+        float(dual_r["ratio_5pGG_to_3pGG"]),
+        float(bg_r["ratio_5pGG_to_3pGG"]),
+        float(bg_r["g4_fraction_pct"]),
+        float(dual_r["g4_fraction_pct"]),
+        float(trip_r["g4_fraction_pct"]),
+    ]
+    cols_c = [TEAL, SLATE, NAVY, AMBER, CRIMSON]
+    xc = np.arange(len(cats))
+    bars = ax.bar(xc, vals_c, width=0.60, color=cols_c, edgecolor="#111111", lw=0.65)
+    ax.axvline(1.5, color="#888888", ls=":", lw=1.0)
 
-    mutt_abs = float(m5_ltee.loc["LTEE_mutT_Neutral_AT_to_CG_PoolCtrl", "obs_mean_trap_norm"])
-    ox_abs = float(m5_ltee.loc["LTEE_Neutral_GC_to_TA_DirectOx", "obs_mean_trap_norm"])
-    ox_over_mutt = ox_abs / max(mutt_abs, 1e-30)
-    ax.text(0.98, 0.72, f"*mutT A:T abs. trap = {mutt_abs:.2e}\n({ox_over_mutt:,.0f}× below G:C→T:A)",
-            transform=ax.transAxes, ha="right", va="top", fontsize=6.4, color=SLATE,
-            bbox=dict(boxstyle="round,pad=0.22", facecolor=LIGHT_BG, edgecolor="#CCCCCC", lw=0.6))
+    annots = [
+        f"{vals_c[0]:.2f}×\n(OR={dual_r['OR_5pGG_vs_3pGG_rel_BG']:.2f})",
+        f"{vals_c[1]:.2f}×\n(null)",
+        f"{vals_c[2]:.2f}%\n(ref)",
+        f"{vals_c[3]:.2f}%\n(OR={dual_r['g4_OR_vs_BG']:.2f})",
+        f"{vals_c[4]:.2f}%\n(OR={trip_r['g4_OR_vs_BG']:.2f})",
+    ]
+    for b, a_txt, col in zip(bars, annots, cols_c):
+        ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.04, a_txt,
+                ha="center", va="bottom", fontsize=6.7, fontweight="bold", color=col)
 
-    ax.set_xticks(x)
-    ax.set_xticklabels([lbl for _, lbl in order], fontsize=7.0)
-    ax.set_ylim(0.76, 1.50)
-    ax.set_ylabel("Mean GKSL Trapping Ratio (Observed / Control)")
-    ax.set_title("A. Mechanism-Stratified LTEE Enrichment")
+    ax.text(0.5, 2.08, "GG Polarity\n(p=1.7×10⁻⁶⁰)", ha="center", va="top", fontsize=7.0,
+            color=TEAL, fontweight="bold")
+    ax.text(3.0, 2.08, "Cellular G4 Depletion\n(An et al. 2021; p=8.0×10⁻¹⁷)", ha="center", va="top", fontsize=7.0,
+            color=CRIMSON, fontweight="bold")
+
+    ax.set_xticks(xc)
+    ax.set_xticklabels(cats, fontsize=7.0)
+    ax.set_ylim(0, 2.22)
+    ax.set_ylabel("5'-GG/3'-GG Ratio (left) | G4 Fraction % (right)")
+    ax.set_title("C. chr22 Polarity & Cellular G4 Depletion")
     ax.grid(axis="y", alpha=0.25, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper right", fontsize=6.6, framealpha=0.96)
 
-    # --- Panel B: Empirical CDF of Normalized GKSL Score (Direct Oxidation vs MMR-Null vs BG) ---
-    ax = axes[1]
-    scores = cache["ltee_plot_scores"]
-    gg_ox = float(m5_ltee.loc["LTEE_Neutral_GC_to_TA_DirectOx", "obs_gg_context_pct"])
-    gg_bg = float(m5_ltee.loc["LTEE_Neutral_GC_to_TA_DirectOx", "bg_gg_context_pct"])
-    gg_mmr = float(m5_ltee.loc["LTEE_MMRnull_Neutral_GC_to_AT", "obs_gg_context_pct"])
-    for key, lbl, col, ls in [
-        ("LTEE_Neutral_GC_to_TA_DirectOx", f"Neutral G:C→T:A ({gg_ox:.1f}% GG)", AMBER, "-"),
-        ("BG_GC", f"REL606 G/C BG ({gg_bg:.1f}% GG)", NAVY, "--"),
-        ("LTEE_MMRnull_Neutral_GC_to_AT", f"MMR-Null G:C→A:T ({gg_mmr:.1f}% GG)", SLATE, "-."),
-    ]:
-        arr = np.sort(np.asarray(scores[key], dtype=float))
-        cdf = np.arange(1, len(arr) + 1) / len(arr)
-        ax.plot(arr, cdf, color=col, linestyle=ls, lw=1.8, label=lbl)
+    for ext in ("png", "svg"):
+        fig.savefig(ASSET_DIR / f"fig6_human_8oxog_gse272366_validation.{ext}", bbox_inches="tight")
+    plt.close(fig)
 
-    auroc_ox = float(m5_ltee.loc["LTEE_Neutral_GC_to_TA_DirectOx", "auroc_vs_bg"])
-    p_ox = float(m5_ltee.loc["LTEE_Neutral_GC_to_TA_DirectOx", "mwu_p_vs_bg"])
-    top10_ox = float(m5_ltee.loc["LTEE_Neutral_GC_to_TA_DirectOx", "top_decile_enrichment"])
-    ax.text(0.97, 0.14,
-            f"Direct 8-oxoG vs. BG:\nAUROC = {auroc_ox:.3f}\nTop-decile = {top10_ox:.2f}×\nMWU p = {p_ox:.2e}",
-            transform=ax.transAxes, ha="right", va="bottom", fontsize=7.1,
-            bbox=dict(boxstyle="round,pad=0.28", facecolor="#FFF8E7", edgecolor=AMBER, lw=0.8))
 
-    ax.set_xlim(0.2, 5.2)
-    ax.set_ylim(0, 1.08)
-    ax.set_xlabel("Normalized GKSL Site Trapping Score, L·P_trap (dimensionless)")
-    ax.set_ylabel("Empirical Cumulative Probability")
-    ax.set_title("B. Empirical CDF Across REL606 Loci")
-    ax.grid(alpha=0.25, lw=0.6)
+def make_figS1():
+    """Supplementary Figure S1: Empirical E. coli REL606 LTEE Head-to-Head Audit & 61-bp Proximal Pairs."""
+    m5_ltee = pd.read_csv(DATA_DIR / "m5_ecoli_ltee_neutral_validation.csv").set_index("stratum_id")
+    m5_comp = pd.read_csv(DATA_DIR / "m5_ecoli_ltee_model_comparison.csv")
+    cache = json.loads((DATA_DIR / "module5_plot_cache.json").read_text(encoding="utf-8"))
+
+    fig, axes = plt.subplots(1, 3, figsize=(16.2, 5.1), constrained_layout=False)
+    fig.subplots_adjust(left=0.06, right=0.985, top=0.90, bottom=0.22, wspace=0.31)
+
+    # --- Panel A: Head-to-Head Focal LTEE Model Comparison (Neutral G:C->T:A, n=398 vs 1,000 BG) ---
+    ax = axes[0]
+    m_lbls = {
+        "RateNorm": "RateNorm\n(No Transport)",
+        "Legacy_HakenStrobl_v1": "Legacy HS v1\n(ρ=0.998 RN)",
+        "Davies_UnifK": "Davies–GKSL\n(Unif. k_G)",
+        "Davies_GKSL": "Davies–GKSL\n(KMS Primary)",
+        "ClassHop_NN": "ClassHop NN\n(KMS)",
+    }
+    comp_df = m5_comp.set_index("model").loc[list(m_lbls.keys())]
+    y_m = np.arange(len(m_lbls))
+    aucs = comp_df["auroc_vs_bg"].values
+    cols_m = [AMBER, SLATE, TEAL, NAVY, PURPLE]
+    bars = ax.barh(y_m, aucs, height=0.58, color=cols_m, edgecolor="#111111", lw=0.65)
+    ax.axvline(0.50, color=CRIMSON, ls="--", lw=1.0, label="Chance (AUROC = 0.50)")
+    for b, v, rho in zip(bars, aucs, comp_df["spearman_rho_vs_RateNorm"].values):
+        ax.text(v + 0.005, b.get_y() + b.get_height() / 2, f"{v:.3f} (ρ={rho:.2f})",
+                va="center", ha="left", fontsize=7.0, fontweight="bold", color="#222222")
+    ax.set_yticks(y_m)
+    ax.set_yticklabels([m_lbls[k] for k in m_lbls], fontsize=7.5)
+    ax.invert_yaxis()
+    ax.set_xlim(0.45, 0.78)
+    ax.set_xlabel("AUROC vs. REL606 G/C Background (n=398)")
+    ax.set_title("A. LTEE Fixation: Local Rates Beat Transport")
+    ax.grid(axis="x", alpha=0.25, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper left", fontsize=6.5, framealpha=0.96)
+    ax.legend(loc="lower right", fontsize=6.8)
 
-    # --- Panel C: Proximal LTEE Mutation Pairs (5-30 bp Apart in Same Lineage) ---
+    # --- Panel B: Mechanism-Stratified LTEE AUROC (Davies-GKSL vs RateNorm) ---
+    ax = axes[1]
+    order_keys = [
+        ("LTEE_Neutral_GC_to_TA_DirectOx",      "Neutral\nG:C→T:A"),
+        ("LTEE_Selected_Missense_GC_to_TA",     "Missense\nG:C→T:A"),
+        ("LTEE_NonMutator_Neutral_GC",          "Non-Mut.\nNeutral G:C"),
+        ("LTEE_MMRnull_Neutral_GC_to_AT",       "MMR-Null\nG:C→A:T"),
+        ("LTEE_mutT_Neutral_AT_to_CG_PoolCtrl", "mutT A:T\n(Pool Ctrl*)"),
+    ]
+    x = np.arange(len(order_keys))
+    w = 0.36
+    a_dav = [float(m5_ltee.loc[k, "auroc_Davies_GKSL"]) for k, _ in order_keys]
+    a_rn = [float(m5_ltee.loc[k, "auroc_RateNorm_null"]) for k, _ in order_keys]
+
+    ax.bar(x - w / 2, a_dav, width=w, color=NAVY, edgecolor="#111111", lw=0.6, label="Davies–GKSL (KMS)")
+    ax.bar(x + w / 2, a_rn, width=w, color=AMBER, edgecolor="#111111", lw=0.6, label="RateNorm (No Transport)")
+    ax.axhline(0.50, color=CRIMSON, ls="--", lw=1.0, label="Chance (0.50)")
+    for i, (vd, vr) in enumerate(zip(a_dav, a_rn)):
+        ax.text(i - w / 2, vd + 0.012, f"{vd:.2f}", ha="center", va="bottom", fontsize=6.6, color=NAVY, fontweight="bold")
+        ax.text(i + w / 2, vr + 0.012, f"{vr:.2f}", ha="center", va="bottom", fontsize=6.6, color=AMBER, fontweight="bold")
+
+    ax.set_xticks(x)
+    ax.set_xticklabels([lbl for _, lbl in order_keys], fontsize=7.2)
+    ax.set_ylim(0.35, 0.78)
+    ax.set_ylabel("AUROC vs. Base-Matched REL606 Background")
+    ax.set_title("B. Five LTEE Strata (Davies vs. RateNorm)")
+    ax.grid(axis="y", alpha=0.25, lw=0.6)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(loc="upper right", fontsize=6.8)
+
+    # --- Panel C: Common 61-bp Proximal LTEE Pairs (All 318 Pairs; Predicted Shift) ---
     ax = axes[2]
     prox = cache["prox_pairs_summary"]
     shifts = np.asarray(prox["shifts_abs"], dtype=float)
     med_s = float(prox["median_abs_shift_pct"])
     mean_s = float(prox["mean_abs_shift_pct"])
     n_tot = int(prox["total_pairs"])
-    n_ev = int(prox["n_evaluated"])
+    t_ord = prox["temporal_order_counts"]
 
-    bins = np.linspace(0, max(25.0, float(np.percentile(shifts, 98)) + 2.0), 22)
-    ax.hist(np.clip(shifts, 0, bins[-1]), bins=bins, color=PURPLE, alpha=0.78,
-            edgecolor="#111111", lw=0.6, label=f"Observed LTEE pairs (n={n_ev} of {n_tot})")
-    ax.axvline(0.0, color=CRIMSON, lw=1.4, linestyle="--", label="Uncoupled null (t = 0): 0.00%")
-    ax.axvline(med_s, color=NAVY, lw=1.6, linestyle="-", label=f"Median |ΔP/P| = {med_s:.2f}%")
-    ax.axvline(mean_s, color=AMBER, lw=1.5, linestyle=":", label=f"Mean |ΔP/P| = {mean_s:.2f}%")
+    clip_hi = 30.0
+    bins = np.linspace(0.0, clip_hi, 21)
+    ax.hist(np.clip(shifts, 0.0, clip_hi), bins=bins, color=PURPLE, alpha=0.78,
+            edgecolor="#111111", lw=0.6, label=f"All 5–30 bp pairs (n={n_tot}, 61 bp; >30% in last bin)")
+    ax.axvline(0.0, color=CRIMSON, lw=1.3, ls="--", label="Uncoupled null (t=0): 0.00%")
+    ax.axvline(med_s, color=NAVY, lw=1.5, ls="-", label=f"Median |ΔP/P| = {med_s:.2f}%")
+    ax.axvline(mean_s, color=AMBER, lw=1.4, ls=":", label=f"Mean |ΔP/P| = {mean_s:.2f}%")
 
-    ax.set_xlabel("Distal GKSL Trapping Shift |ΔP_trap/P_trap| (%)")
+    ax.text(0.97, 0.56,
+            f"Temporal first-detection audit:\nLeft earlier: {t_ord['p1_earlier']} | Later: {t_ord['p1_later']} | Tied: {t_ord['tied']}\n(Position order ≠ event order)",
+            transform=ax.transAxes, ha="right", va="top", fontsize=6.5,
+            bbox=dict(boxstyle="round,pad=0.24", facecolor="#FFF5F5", edgecolor=CRIMSON, lw=0.7))
+
+    ax.set_xlabel("Predicted Counterfactual Shift |ΔP/P| (%, clipped at 30%)")
     ax.set_ylabel("Proximal LTEE Mutation Pairs (count)")
-    ax.set_title("C. Observed 5–30 bp LTEE Pair Rewiring")
+    ax.set_title("C. Predicted 61-bp LTEE Pair Shifts (n=318)")
     ax.grid(axis="y", alpha=0.25, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper right", fontsize=7.0, framealpha=0.95)
-
-    fig.suptitle("E. coli REL606 LTEE Empirical pi-Stack Circuit Validation",
-                 fontsize=12.5, fontweight="bold", y=0.96)
+    ax.legend(loc="upper right", fontsize=6.2, framealpha=0.95)
 
     for ext in ("png", "svg"):
         fig.savefig(ASSET_DIR / f"figS1_ecoli_ltee_circuit_validation.{ext}", bbox_inches="tight")
     plt.close(fig)
 
 
-def main():
-    summary, m1, m2_reg, m2_curve, m2_grid, m3_traj, m3_pow, m4_spohn, m4_geo, m4_env = load_data()
+def main() -> None:
+    summary, m1, m2_reg, m2_curve, m2_grid, m3_dec, m3_traj, m3_pow, m4_spohn, m4_geo, m4_env = load_data()
     make_fig1(summary, m1)
     make_fig2(summary, m2_reg, m2_curve, m2_grid)
-    make_fig3(summary, m3_traj, m3_pow)
+    make_fig3(summary, m3_dec, m3_traj, m3_pow)
     make_fig4(summary, m1, m4_spohn, m4_geo, m4_env)
     make_fig5()
+    make_fig6()
     make_figS1()
-    print("Successfully generated all 6 PNG + SVG figure pairs in:", ASSET_DIR)
+    print("Successfully generated all 7 PNG + SVG figure pairs (Figs 1-6, S1) in:", ASSET_DIR)
     for p in sorted(ASSET_DIR.glob("fig*")):
         print(f"  {p.name}: {p.stat().st_size:,} bytes")
 

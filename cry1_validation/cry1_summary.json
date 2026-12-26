@@ -3,63 +3,68 @@
   "refseq_genomic": "NC_000012.12:106991364-107093857 (-)",
   "refseq_mrna": "NM_004075.5",
   "refseq_protein": "NP_004066.1 (586 aa, Clade B mammalian cryptochrome)",
-  "gksl_max_prob_sum_err": 6.639133687258436e-14,
-  "gksl_min_eig_norm": 0.0102234863713315,
-  "gene_90yr_polb_per_1M": 6411.540096009118,
-  "gene_90yr_oqs_per_1M": 3504.674468162837,
-  "cds_90yr_polb_per_1M": 110.15983481054556,
-  "cds_90yr_oqs_per_1M": 60.2155417725404,
+  "solver": "Davies_GKSL_exact_eigenbasis_KMS_310.15K",
+  "gksl_max_prob_sum_err": 1.8540724511240114e-13,
+  "gksl_max_rc_sym_err": 3.552713678800501e-15,
+  "gksl_min_eig_norm": 9.521186223771085e-06,
+  "allele_convention": "single_copy_haploid_reference_length (multiply by 2 for diploid two-allele cell total)",
+  "gene_90yr_polb_per_1M_single_copy": 6411.540096009118,
+  "gene_90yr_oqs_per_1M_single_copy": 3504.674468162837,
+  "gene_90yr_polb_per_1M_diploid": 12823.080192018237,
+  "cds_90yr_polb_per_1M_single_copy": 110.15983481054556,
+  "cds_90yr_oqs_per_1M_single_copy": 60.2155417725404,
+  "cds_90yr_polb_per_1M_diploid": 220.31966962109112,
   "circuit_breaker": {
     "CRY1_L1_ProxProm_G4": {
       "Uniform_WholeLocus": {
         "mutation": "C20A",
         "wt_g4_sites": 17,
         "mut_g4_sites": 0,
-        "max_distal_sub_pct": 81.86320902578431,
-        "max_distal_sub_site": 44,
-        "max_distal_sub_dist_bp": 24,
-        "max_distal_s6_pct": 16.886251025367137,
-        "max_distal_s7_pct": 50.59757804166519,
-        "max_distal_mm_pct": 1.8705037365018449,
-        "uncoupled_null_pct": 0.0
+        "max_distal_sub_pct": 950.1826080216924,
+        "max_distal_sub_site": 25,
+        "max_distal_sub_dist_bp": 5,
+        "max_distal_s6_pct": 49.88771631948827,
+        "max_distal_s7_pct": 173.30478665105542,
+        "max_distal_mm_pct": 14.903123010975659,
+        "uncoupled_null_max_abs": 0.0
       },
       "Localized_Upstream_x10": {
         "mutation": "C20A",
         "wt_g4_sites": 17,
         "mut_g4_sites": 0,
-        "max_distal_sub_pct": 85.74188309541384,
-        "max_distal_sub_site": 44,
-        "max_distal_sub_dist_bp": 24,
-        "max_distal_s6_pct": 17.132059993810973,
-        "max_distal_s7_pct": 52.18254888207339,
-        "max_distal_mm_pct": 4.599696660060779,
-        "uncoupled_null_pct": 0.0
+        "max_distal_sub_pct": 324.46185144797704,
+        "max_distal_sub_site": 29,
+        "max_distal_sub_dist_bp": 9,
+        "max_distal_s6_pct": 27.70410256480615,
+        "max_distal_s7_pct": 96.53485514765472,
+        "max_distal_mm_pct": -99.97199175315212,
+        "uncoupled_null_max_abs": 0.0
       }
     },
     "CRY1_L2_DistalProm_SuperG4": {
       "Uniform_WholeLocus": {
-        "mutation": "C16A",
+        "mutation": "C24A",
         "wt_g4_sites": 42,
-        "mut_g4_sites": 41,
-        "max_distal_sub_pct": 3.4827664936486733,
-        "max_distal_sub_site": 21,
-        "max_distal_sub_dist_bp": 5,
-        "max_distal_s6_pct": 1.8712710989165362,
-        "max_distal_s7_pct": 2.9653410690260746,
-        "max_distal_mm_pct": -5.182403338747228,
-        "uncoupled_null_pct": 0.0
+        "mut_g4_sites": 23,
+        "max_distal_sub_pct": -70.62420042733137,
+        "max_distal_sub_site": 2,
+        "max_distal_sub_dist_bp": -22,
+        "max_distal_s6_pct": -3.6603559708244293,
+        "max_distal_s7_pct": -9.73387046780202,
+        "max_distal_mm_pct": 9.91137449463774,
+        "uncoupled_null_max_abs": 0.0
       },
-      "Localized_Upstream_x6": {
-        "mutation": "C16A",
+      "Localized_Upstream_x14": {
+        "mutation": "C24A",
         "wt_g4_sites": 42,
-        "mut_g4_sites": 41,
-        "max_distal_sub_pct": 12.99973506760203,
-        "max_distal_sub_site": 10,
-        "max_distal_sub_dist_bp": -6,
-        "max_distal_s6_pct": 7.554029606176347,
-        "max_distal_s7_pct": 11.342896522801166,
-        "max_distal_mm_pct": 6.804852695960195,
-        "uncoupled_null_pct": 0.0
+        "mut_g4_sites": 23,
+        "max_distal_sub_pct": -70.7278328241057,
+        "max_distal_sub_site": 12,
+        "max_distal_sub_dist_bp": -12,
+        "max_distal_s6_pct": -17.232716832195287,
+        "max_distal_s7_pct": -33.94881745267949,
+        "max_distal_mm_pct": 0.00723391241396568,
+        "uncoupled_null_max_abs": 0.0
       }
     }
   }

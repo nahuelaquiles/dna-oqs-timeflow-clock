@@ -11,6 +11,10 @@
     "bytes": 738,
     "sha256": "060ddfbd8f12a926ad940145fb13dd95fc24a70d4c2c719536bba32476d1d005"
   },
+  "inputs/gse272366_chr22_benchmark.npz": {
+    "bytes": 381507,
+    "sha256": "f98787392cf465476bc2126695e94732e1863d90ed21d638a242f956f2ab7b36"
+  },
   "inputs/human_refseqgenes.json": {
     "bytes": 101105,
     "sha256": "d904a7b822c5ff549b2a9cd1bd0b8f578d54043b0b9839465d8b5de51a673053"

@@ -1,101 +1,99 @@
-# Open-Quantum DNA Circuits Transduce Thermodynamic, Planetary, and Cosmic Time into Somatic Mutations
+# Open-Quantum Kinetics and Thermal Hole Transport Predict Human DNA Oxidation Hotspots and Mutagenesis
 
-[![License: MIT (Code)](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
-[![License: CC BY 4.0 (Data & Figures)](https://img.shields.io/badge/Data%20%26%20Figures-CC%20BY%204.0-lightgrey.svg)](LICENSE-DATA)
-[![Reproducibility](https://img.shields.io/badge/Reproducibility-Deterministic%20%7C%2019%2F19%20Checks%20PASS-brightgreen.svg)](scripts/verify_reproducibility.py)
+[![Release](https://img.shields.io/badge/release-v2.0.0-blue.svg)](https://github.com/nahuelaquiles/dna-oqs-timeflow-clock/releases/tag/v2.0.0)
+[![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-green.svg)](LICENSE)
+[![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20License-CC%20BY%204.0-lightgrey.svg)](LICENSE-DATA)
 
-**Sole Author:** Nahuel Aquiles Garcia ([ORCID: 0000-0001-6903-9972](https://orcid.org/0000-0001-6903-9972))  
-GECORP, San Miguel del Monte, Buenos Aires, Argentina · Department of Clinical Biochemistry, Aalborg University Hospital, Aalborg, Denmark  
-Contact: `gecorpinfo@gmail.com`
+Complete, offline-reproducible codebase, SHA-256-verified reference inputs, curated datasets, consolidated 21-sheet Supplementary Data workbook, publication figures, and submission manuscripts for:
 
----
-
-## Plain-Language Overview
-
-Even in human cortical neurons that never divide again after birth, genomic DNA accumulates clock-like somatic single-nucleotide variants (mutational signature **SBS5**) linearly across an entire human lifespan (~14.8 mutations per neuron per year). In this study, I ask a foundational physical question: **how does genomic DNA physically sense, transduce, and record the forward arrow of chronological time across microscopic, planetary, and cosmic scales—without invoking fragile, unphysical warm quantum coherence?**
-
-I formulate and computationally audit a **magic-free, three-tier open-quantum-system (OQS) framework** embedded inside sequence-resolved human DNA circuits:
-
-1. **Tier 1 — Universal Thermodynamic Arrow (invariant from deep ocean to Mars):** Aqueous thermal noise collapses proton superpositions in **~0.11 ps**, forcing quantum retrodiction (Petz recovery) into classical Bayes updating (`RoM = 1.0000`). Even in this strictly classical stationary regime, asymmetric Eckart proton tunneling and harmonic zero-point energy enhance rare-tautomer formation inside the DNA polymerase $\beta$ (`POLB`) base-excision repair pocket by **3.53$\times$**. ATP/dNTP-driven nick sealing pays **80.97$\times$ the Landauer bit-erasure cost**, latching transient proton shifts into permanent double-stranded ticks that account for a **partial 15.7%–28.8% share** of neuronal SBS5 (`12.8%–63.8%` sensitivity corridor; neuronal trajectory $R^2 = 0.99991$).
-2. **Tier 2 — Planetary Astrodynamic & Geomagnetic Pacing (with quantitative exclusions):** Earth's 24.0 h rotation gates DNA repair via circadian feedback (`1.000×` aligned `< 1.020×` flat `< 1.131×` antiphase), while an exact 12-dimensional $^{14}\mathrm{N}$ chiral-induced spin selectivity (CISS)–Haberkorn–GKSL solver shows that Earth's $50\,\mu\mathrm{T}$ geomagnetic field modulates chromatin-tethered, microsecond-coherent chiral radical pairs (**$-6.82$ pct pts** on polarity flip; **$-3.95$ pct pts** under hypomagnetic shielding) while rigorously excluding quiet $50\,\mathrm{nT}$ diurnal ripples (`0.0043 pct pts`), fast-relaxing free radicals (`1.71e-13 pct pts`), achiral controls (`1.25e-14 pct pts`), and closed-shell duplex B-DNA Zeeman splitting (`4.02e-55 pct pts`).
-3. **Tier 3 — Cosmic-Ray Gradient & Sequence-Resolved DNA Circuits:** Across five environments from 4,000 m ocean depth to Mars 1,000-day transit, cosmic-ray `ID8` damage climbs monotonically (**0.08% $\to$ 74.40%**) atop the invariant Tier 1 baseline while solar neutrino CEvNS (`1.42e-14/yr`) and ISS orbital relativity at 408 km (`|dtau/tau| = 2.85e-10`) are excluded by $>9$ orders of magnitude. Embedding Tiers 1–3 inside a 60 bp tight-binding GKSL $\pi$-stack charge-transport circuit across authentic NCBI RefSeq human promoters (*MYC*, *KRAS*, *TP53*, AT-rich control) and an out-of-sample zero-refit circadian pacemaker gene (*CRY1*) demonstrates how external-signal ablation (`S0`–`S7`) directly steers 90-year localized mutagenesis (`+17.92%` Full Earth, `+71.30%` ISS LEO, `+264.83%` Mars GCR in *MYC*) and enables single-base "circuit-breaker" mutations to non-locally rewire distal 5–30 bp oxidative traps (`+13.94%` to `+17.78%` in *MYC* `G29T`; `+81.86%` to `+85.74%` in *CRY1* proximal promoter `C20A` vs. fault-tolerant buffering in its distal super-G4 `C16A`).
-4. **Independent Empirical Validation & Powered Benchtop Falsification:** Strictly bounded to duplex $\pi$-stack hole-trapping physics (without extrapolating bacterial replication to human neurons), an audit of **30,877 PASS SNPs** from the 60,000-generation *Escherichia coli* B REL606 LTEE confirms a four-way double dissociation: neutral direct-duplex oxidation (`G:C -> T:A`) is strongly enriched (**1.245$\times$**, `AUROC = 0.652`, $p = 8.26\times 10^{-19}$; `1.148×` vs. dinucleotide shuffles, $p = 3.67\times 10^{-8}$), whereas MMR-null replicative transitions are depleted (`0.930×`) and cytosolic-pool *mutT* transversions drop `14,380×` and vanish under shuffling ($p = 0.508$). A 90%-power ($\alpha = 0.01$) experimental roadmap identifies immediately feasible benchtop assays (cell-free `POLB` $\mathrm{H_2O}$/$\mathrm{D_2O}$ duplex sequencing at `0.00040–0.00663 Gb/arm`, *MYC* `G29T` Click-code-seq, and chiral G4 magnetic chambers).
+> **Nahuel Aquiles Garcia** (2026). *Open-quantum kinetics and thermal hole transport predict human DNA oxidation hotspots and mutagenesis.*  
+> Correspondence: gecorpinfo@gmail.com | ORCID: [0000-0001-6903-9972](https://orcid.org/0000-0001-6903-9972)
 
 ---
 
-## Repository Map
+## Key Scientific Findings (v2.0.0)
+
+1. **Zero-Refit Human Genomics Discrimination (`GSE272366` 8-oxoG-seq, GRCh38 `chr22`, 525,796 calls):**
+   - Without refitting a single physical parameter, exact eigenbasis Kubo–Martin–Schwinger (KMS) Davies–GKSL thermal hole transport (`Davies_GKSL`) discriminates reproducible endogenous single-nucleotide 8-oxoG hotspots across four strictly matched case–control cohorts (`3/3` replicates exact 3-mer + same 5-kb bin: concordance `0.6401`; exact 3-mer + exact 41-bp GC: `0.5884`; `>=2/3` replicates exact 3-mer + exact GC: `0.5564`; `3/3` replicates exact 5-mer: `0.5969`), outperforming zero-transport local trapping (`RateNorm`), infinite-range equilibrium (`Boltzmann_Eq`), classical hopping (`ClassHop_NN`, `ClassHop_SE`), flanking A:T (`Flank_NoGG`), and v1.0 high-temperature `Legacy_HakenStrobl_v1`.
+   - Replicates strong directional `5'-GG` over `3'-GG` oxidation polarity (`OR = 1.726`, Fisher `p = 1.69e-60`) and cellular G4 motif oxidation depletion (`OR = 0.369`, `p = 8.02e-17` in `>=2/3`; `OR = 0.122`, `p = 4.34e-05` in `3/3`; An et al., *NAR* 2021).
+   - Contrasts cleanly with evolutionary mutation fixation in the 60,000-generation *E. coli* B REL606 LTEE (`30,877` PASS SNPs, `100.00%` reference match), where local `RateNorm` (`AUROC = 0.6666`) beats `Davies_GKSL` (`0.5574`), demonstrating a direct lesion-formation versus repair/fixation dissociation.
+2. **Sub-Picosecond Decoherence, Exact Choi PPT Bounds & Absorbing-Chain POLB Kinetics:**
+   - At `310.15 K`, aqueous dephasing reduces coherence by 3x in `0.11 ps` and yields exact Choi positive-partial-transpose (PPT) separability lower bounds of `1.250–2.486 ps` (Hanson et al., 2019), eight orders of magnitude faster than POLB `G:T` tautomer sojourns (`0.325 ms`)—ruling out long-lived warm coherence.
+   - Exact absorbing-chain CTMC kinetics (`D = (o+w)(r+c)+fc`, `q = 0.75`) quantify how active-site competition attenuates a `3.53x` microscopic proton-transfer KIE to `1.006x`, `1.134x`, and `1.630x`, show how iso-viscous `H2O` viscogen controls remove the `1.23x` `D2O` viscosity confounder, and bound POLB/BER strictly as a nested partial rate-budget magnitude (`15.7%–28.8%` of empirical neuronal SBS5 `14.5/yr`; `26.1%` of `16.0/yr` total) complementary to broad collateral mutagenesis (Spisak et al., *Nature* 2026).
+3. **Environmental Sensitivity Boundaries & Benchtop Falsification:**
+   - Factorial decomposition shows `92.64%` of modeled age-90 BER escalation (`1.276x`) arises from `-28%` editing-capacity loss (`1.256x`) versus `5.30%` from circadian amplitude/phase drift (`1.015x`).
+   - Exact 12D `14N` CISS–Haberkorn–GKSL simulations show oriented `75 deg` polarity reversal (`-6.82 pp`) vanishes identically under 3D isotropic orientation averaging (`2.78e-15 pp`, hypomagnetic shift attenuated `114x` to `-0.0346 pp`).
+   - Space-radiation sSNVs and separate `ID8` indels are derived directly from absorbed doses (MSL/RAD Mars cruise `0.481 mGy/d`, `1.840 mSv/d`), yielding realistic whole-life mission budgets (`1-yr` ISS `+0.94%–1.04%`, `1,000-d` Mars `+4.53%–5.13%`).
+   - Assay-adjusted duplex-sequencing power (`90%` power, `alpha = 0.01`, `f_call = 0.70`, error floor `1e-8`, `1.5x` overdispersion) identifies cell-free POLB `H2O/D2O` + viscogen assays (`0.00085–0.0142 Gb`/arm) and targeted *MYC* WT vs. `G29T` Click-code-seq as immediate benchtop tests.
+
+---
+
+## One-Command Clean-Room Reproduction
+
+Tested on **Python 3.12.16**, **NumPy 2.3.5** (`>=2.0` required for `np.trapezoid`), **SciPy 1.18.1**, **pandas 2.3.3**, and **Matplotlib 3.11.2**.
+
+```bash
+# 1. Install pinned/tested dependencies
+pip install -r requirements.txt
+
+# 2. Reproduce ALL 21 CSV tables, 8 figure pairs (PNG+SVG), and 21/21 checks into a clean directory
+POLB_OUT_DIR=/tmp/polb_cleanroom bash reproduce_all.sh
+
+# 3. Verify all 18 SHA-256 input hashes, 21/21 physics/empirical checks, and scale-aware numerical
+#    agreement (rtol=1e-9, atol=1e-10, exact NaN/inf mask checks) against archived v2.0.0 outputs
+python3 scripts/verify_reproducibility.py --root . --out-dir /tmp/polb_cleanroom --compare-dir .
+```
+
+Or using GNU Make:
+
+```bash
+make all        # Regenerate data, CRY1, Module 6 GSE272366, figures, and verify
+make verify     # Run deterministic & SHA-256 verifier
+```
+
+> **Floating-point note:** Cross-platform BLAS/LAPACK implementations may introduce sub-`1e-11` floating-point differences rather than byte-identical CSV hashes; `scripts/verify_reproducibility.py --compare-dir` therefore validates exact text columns, exact `NaN`/`±inf` masks, and finite numerical values via `math.isclose(rel_tol=1e-9, abs_tol=1e-10)`.
+
+---
+
+## Repository Structure
 
 ```text
 dna-oqs-timeflow-clock/
-├── README.md                        # Overview, findings, and one-command reproduction guide
-├── LICENSE                          # MIT License (all software and scripts)
-├── LICENSE-DATA                     # CC-BY-4.0 License (datasets, figures, and documentation)
-├── CITATION.cff                     # Machine-readable citation metadata
-├── requirements.txt                 # Pinned Python dependencies
-├── Makefile                         # Deterministic GNU Make pipeline (acyclic DAG audited)
-├── reproduce_all.sh                 # One-command clean-room full reproduction runner
-├── inputs/                          # Bundled offline NCBI RefSeq & LTEE inputs + SHA-256 manifest.json
+├── inputs/                     # 18 SHA-256-verified offline reference inputs + manifest.json
+│   └── gse272366_chr22_benchmark.npz  # Human HAP1 chr22 Click-code-seq (GSE272366) offline archive
 ├── scripts/
-│   ├── run_polb_oqs_aging_pipeline.py       # Modules 1–4: Davies-GKSL, Eckart, POLB CTMC, 12D CISS, 5-env budget
-│   ├── run_dna_circuit_and_ltee_module5.py  # Module 5: Sequence-resolved GKSL circuits, S0–S7 ablation, E. coli LTEE
-│   ├── generate_figures.py                  # Publication figures (Main Figs. 1–5 & Supp. Figs. S1–S2, PNG + SVG)
-│   └── verify_reproducibility.py            # Automated integrity, 19/19 checks, CRY1 audit, and figure verifier
-├── cry1_validation/                 # Independent zero-refit out-of-sample human CRY1 validation script & outputs
-├── data/                            # 13 curated CSV tables (m1–m5) + polb_oqs_master_summary.json
-├── figures/                         # High-resolution PNG (300 dpi) and vector SVG publication figures
-└── manuscript/                      # Nature Communications submission package (Main PDF, SI PDF, TeX, BibTeX,
-                                     # Cover Letter, Pre-Submission Audit Report, and 16 Supplementary Data files)
+│   ├── run_polb_oqs_aging_pipeline.py       # Modules 1–4 (Davies-GKSL, Choi PPT, POLB CTMC, CISS, dose)
+│   ├── run_dna_circuit_and_ltee_module5.py  # Module 5 (KMS DNA circuits, ablation, LTEE 5-model & 61-bp)
+│   ├── run_human_8oxog_benchmark.py         # Module 6 (GSE272366 chr22 context + 8-model discrimination)
+│   ├── generate_figures.py                  # All 8 publication figure pairs (Main Figs 1–6 + SI Figs S1–S2)
+│   └── verify_reproducibility.py            # SHA-256 + 21/21 check + scale-aware clean-room comparator
+├── cry1_validation/            # Independent zero-refit human CRY1 exact eigenbasis KMS validation
+├── data/                       # 18 curated CSVs + polb_oqs_master_summary.json (21/21 PASS)
+├── figures/                    # All 8 publication figures (PNG + SVG pairs)
+├── manuscript/
+│   ├── main_manuscript.tex / .pdf           # Main manuscript (22 pp, Nature Communications format)
+│   ├── supplementary_information.tex / .pdf # Supplementary Methods, Notes S1–S6, Tables S1–S9, Figs S1–S2
+│   ├── cover_letter_natcomm.tex / .pdf / .md
+│   ├── pre_submission_audit_report.md       # Full v2.0.0 audit & editorial point-by-point resolution
+│   ├── references.bib                       # Verified BibTeX bibliography
+│   └── supplementary_data/                  # Supplementary_Data_1..21.csv + Supplementary_Data_All_Tables.xlsx
+├── Makefile
+├── reproduce_all.sh
+├── requirements.txt
+├── CITATION.cff
+├── LICENSE (MIT)
+└── LICENSE-DATA (CC-BY-4.0)
 ```
 
 ---
 
-## Installation & One-Command Full Reproduction
+## Changelog
 
-All simulations run **100% offline** from SHA-256-verified bundled inputs (`inputs/manifest.json`) with fixed `SEED = 20261225` and reproduce every table and figure bit-for-bit (`max_diff = 0.00e+00`).
+- **`v2.0.0` (2026-12-26):** Complete scientific and reproducibility upgrade resolving all Critical and Major items from independent editorial review—exact Choi PPT separability bounds (`1.25–2.49 ps`), absorbing-chain POLB CTMC with `D2O` viscogen controls, factorial circadian capacity decomposition (`92.64%`), 3D isotropic CISS orientation averaging, absorbed-dose radiobiology with MSL/RAD Mars `0.481 mGy/d` and finite mission budgets, strand-symmetric exact eigenbasis KMS Davies–GKSL DNA circuits, unified `61-bp` LTEE `318`-pair & 5-model comparison, and **Module 6 zero-refit human HAP1 `chr22` 8-oxoG-seq (`GSE272366`) discrimination** (`21/21` checks PASS).
+- **`v1.0.0` (2026-12-26):** Initial public release (`19/19` checks, `16` CSVs, `7` figure pairs). Preserved in git tag history.
 
-### 1. Environment Setup (Python $\ge$ 3.10; verified on Python 3.12)
+## Citation & License
 
-```bash
-git clone https://github.com/nahuelaquiles/dna-oqs-timeflow-clock.git
-cd dna-oqs-timeflow-clock
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### 2. Run Complete Pipeline & Automated Certification (One Command)
-
-Using **GNU Make**:
-```bash
-make all
-```
-Or using the standalone shell script:
-```bash
-./reproduce_all.sh
-```
-
-Both commands execute:
-1. `scripts/run_polb_oqs_aging_pipeline.py` (Modules 1–4)
-2. `scripts/run_dna_circuit_and_ltee_module5.py` (Module 5 + *E. coli* LTEE)
-3. `cry1_validation/run_cry1_full_test.py` (Out-of-sample zero-refit *CRY1* audit)
-4. `scripts/generate_figures.py` (Main Figures 1–5 & Supplementary Figures S1–S2, PNG + SVG)
-5. `scripts/verify_reproducibility.py` (SHA-256 manifest, 16 CSV schemas, **19/19** internal checks, *CRY1* conservation checks, and 14 figure files)
-
-Expected final output:
-```text
-[OK] Reproducibility verification PASSED: 16 CSV tables, 19/19 internal certification checks, CRY1 zero-refit checks, and 14 publication figures (PNG+SVG).
-```
-
----
-
-## Citation
-
-If you use this codebase, datasets, or methodology, please cite:
-
-> Garcia, N. A. (2026). *Open-quantum DNA circuits transduce thermodynamic, planetary, and cosmic time into somatic mutations.* GitHub repository: `https://github.com/nahuelaquiles/dna-oqs-timeflow-clock` (Release `v1.0.0`).
-
----
-
-## Licensing
-
-- **Code (`scripts/`, `cry1_validation/*.py`, `Makefile`, `reproduce_all.sh`):** [MIT License](LICENSE)
-- **Curated Data, Figures, and Documentation (`data/`, `figures/`, `manuscript/`):** [CC-BY-4.0](LICENSE-DATA)
+- Software and analysis scripts: **MIT License** (`LICENSE`).
+- Curated datasets, figures, and documentation: **CC-BY-4.0** (`LICENSE-DATA`).
+- See `CITATION.cff` for citation metadata.
