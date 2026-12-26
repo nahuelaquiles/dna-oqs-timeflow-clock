@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate publication-grade figures (PNG + SVG pairs) strictly from verified
-v2.0.0 datasets in data/.
+v3.0.0 datasets in data/.
 
 Outputs (assets/):
   - fig1_oqs_gksl_petz_and_kie.{png,svg}
@@ -236,7 +236,7 @@ def make_fig2(summary, m2_reg, m2_curve, m2_grid):
     ax.plot(x, m2_curve["KIE_tot_fixed_koff100"], color=AMBER, ls="-.", lw=1.9,
             label="Total POLB KIE (strictly fixed k_off = 100 s⁻¹)")
     ax.plot(x, m2_curve["KIE_tot_pure_kin"], color=NAVY, ls="-", lw=2.3,
-            label="Total POLB KIE (co-varying k_off = 100+1800x/(1+x))")
+            label="Total POLB KIE (k_off=100+1800x/(1+x); 1.986× at x=1)")
     ax.axhline(1.0, color=SLATE, ls=":", lw=1.0, label="Cancellation limit (KIE = 1.0)")
 
     reg_short = ["Pre-eq.\n(k_off=100)", "Interm. lock\n(k_off=800)", "Kinetic lock\n(k_off=3000)"]
@@ -527,16 +527,17 @@ def make_fig4(summary, m1, m4_spohn, m4_geo, m4_env):
     # --- Panel B: Orientation-Conditional CISS vs 3D Isotropic & Closed-Shell Nulls ---
     ax = axes[1]
     geo_plot_order = [
-        ("Polarity_50uT_B_vs_minusB",          "50 µT polarity (75°, χ=60°)"),
-        ("Hypomagnetic_0p5uT_vs_50uT",         "HMF 0.5 vs 50 µT (75°)"),
-        ("ISS_LEO_40uT_vs_0p5uT",              "ISS 40 vs 0.5 µT (75°)"),
-        ("Inclination_50uT_0_vs_90deg",        "50 µT inclination (0°–90°)"),
-        ("Polarity_50uT_PureSinglet_PS",       "50 µT pure singlet P_S (75°)"),
-        ("Geomagnetic_Storm_500nT",            "Severe storm (+500 nT)"),
-        ("Hypomagnetic_0p5uT_Isotropic_3D_Avg","HMF 0.5 vs 50 µT (3D iso.)"),
-        ("Quiet_Sq_Diurnal_50nT",              "Quiet Sq (+50 nT ripple)"),
-        ("Polarity_50uT_Isotropic_3D_Avg",     "50 µT polarity (3D iso. null)"),
-        ("Closed_Shell_BDNA_Zeeman_Null",      "Closed-shell B-DNA Zeeman"),
+        ("Polarity_50uT_B_vs_minusB",              "50 µT polarity (75°, χ=60°)"),
+        ("Hypomagnetic_0p5uT_vs_50uT",             "HMF 0.5 vs 50 µT (75°)"),
+        ("ISS_LEO_40uT_vs_0p5uT",                  "ISS 40 vs 0.5 µT (75°)"),
+        ("Inclination_50uT_0_vs_90deg",            "50 µT inclination (0°–90°)"),
+        ("Polarity_50uT_PureSinglet_PS",           "50 µT pure singlet P_S (75°)"),
+        ("Geomagnetic_Storm_500nT",                "Severe storm (+500 nT, 75°)"),
+        ("Hypomagnetic_0p5uT_Isotropic_3D_Avg",    "HMF 0.5 vs 50 µT (3D iso.)"),
+        ("Quiet_Sq_Diurnal_50nT",                  "Quiet Sq (+50 nT, 75°)"),
+        ("Quiet_Sq_Diurnal_50nT_Isotropic_3D_Avg", "Quiet Sq (+50 nT, 3D iso.)"),
+        ("Polarity_50uT_Isotropic_3D_Avg",         "50 µT polarity (3D iso. null)"),
+        ("Closed_Shell_BDNA_Zeeman_Null",          "Closed-shell B-DNA Zeeman"),
     ]
     df_g = m4_geo.set_index("scenario").loc[[k for k, _ in geo_plot_order]]
     raw_g = df_g["abs_delta_Phi_f_pct_pts"].values
@@ -554,10 +555,12 @@ def make_fig4(summary, m1, m4_spohn, m4_geo, m4_env):
             txt = f"{v:.2f} pp"
         elif v >= 1e-4:
             txt = f"{v:.4f} pp"
+        elif v >= 1e-6:
+            txt = f"{v:.2e} pp"
         else:
             txt = "0 (num. null)"
         ax.text(max(v, 1e-13) * 1.6, y, txt, va="center", ha="left",
-                fontsize=6.8, fontweight="bold", color="#222222")
+                fontsize=6.6, fontweight="bold", color="#222222")
 
     ax.set_xscale("log")
     ax.set_xlim(1e-14, 2e3)
@@ -723,14 +726,17 @@ def make_fig5():
 
     x0_1idx = int(cache["x0_brk_1idx"])
     ax.axvline(x0_1idx, color=PURPLE, lw=1.0, ls="-.", alpha=0.8)
-    y_max = float(np.max(s7b_prof)) * 1.48
-    ax.annotate(f"G{x0_1idx}T", xy=(x0_1idx, y_max * 0.65), xytext=(x0_1idx - 9.0, y_max * 0.72),
+    y_max = float(np.max(s7b_prof)) * 1.58
+    ax.annotate(f"G{x0_1idx}T", xy=(x0_1idx, y_max * 0.60), xytext=(x0_1idx - 9.5, y_max * 0.67),
                 fontsize=6.9, color=PURPLE, fontweight="bold",
                 arrowprops=dict(arrowstyle="->", color=PURPLE, lw=0.8))
 
-    ax.text(0.02, 0.97, f"G4 trap: {g4_sh:.1f}% (no-bonus {nobon_sh:.1f}%)\nGC-duplex p={gcd_p:.4f}; RC err=2.4e−16",
-            transform=ax.transAxes, ha="left", va="top", fontsize=6.2,
-            bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#CCCCCC", lw=0.7))
+    with open(DATA_DIR / "polb_oqs_master_summary.json", encoding="utf-8") as fh:
+        _msum = json.load(fh)
+    rc_err_max = float(_msum["headline_metrics"]["m5_gksl_max_rc_symmetry_err"])
+    ax.text(0.015, 0.98, f"G4 trap: {g4_sh:.1f}% (no-bonus {nobon_sh:.1f}%)\nGC-duplex p={gcd_p:.4f}; max RC err={rc_err_max:.1e}",
+            transform=ax.transAxes, ha="left", va="top", fontsize=5.8,
+            bbox=dict(boxstyle="round,pad=0.20", facecolor="white", edgecolor="#CCCCCC", lw=0.7))
 
     ax.set_xlim(0.5, 60.5)
     ax.set_ylim(0, y_max)
@@ -740,7 +746,7 @@ def make_fig5():
     ax.grid(axis="y", alpha=0.25, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper right", bbox_to_anchor=(0.99, 0.99), fontsize=6.0, framealpha=0.96)
+    ax.legend(loc="upper right", bbox_to_anchor=(0.995, 0.99), fontsize=5.7, framealpha=0.96)
 
     # --- Panel C: Non-Local Circuit-Breaker Rewiring (Finite Points Only; NaN Undefined) ---
     ax = axes[2]
@@ -782,142 +788,191 @@ def make_fig5():
 
 
 def make_fig6():
-    """NEW Main Figure 6: Independent Empirical Human 8-oxoG-seq Benchmark (GSE272366, GRCh38 chr22)."""
+    """Main Figure 6 (v3.0.0): Multi-Chromosome Human 8-oxoG-seq Benchmark (chr22 Discovery + Unseen chr21 & chr20)."""
     disc = pd.read_csv(DATA_DIR / "m6_human_8oxog_model_discrimination.csv")
-    ctx = pd.read_csv(DATA_DIR / "m6_human_8oxog_gse272366_context.csv").set_index("stratum")
+    strat = pd.read_csv(DATA_DIR / "m6_human_8oxog_stratified_analysis.csv")
+    cv_df = pd.read_csv(DATA_DIR / "m6_human_8oxog_sequence_cv_and_transfer.csv")
+    ctx = pd.read_csv(DATA_DIR / "m6_human_8oxog_gse272366_context.csv")
 
-    fig, axes = plt.subplots(1, 3, figsize=(16.6, 5.8), constrained_layout=False)
-    fig.subplots_adjust(left=0.095, right=0.985, top=0.91, bottom=0.28, wspace=0.38)
+    fig, axes = plt.subplots(2, 2, figsize=(15.4, 10.6), constrained_layout=False)
+    fig.subplots_adjust(left=0.115, right=0.98, top=0.94, bottom=0.08, wspace=0.33, hspace=0.36)
 
+    # --- Panel A: Multi-Chromosome Zero-Refit Concordance (3/3 Exact 3-mer + Exact GC; 5 kb Block CIs) ---
+    ax = axes[0, 0]
     model_labels = {
-        "Davies_GKSL": "Davies–GKSL (KMS)",
+        "GT_Strand_Count": "Exploratory G+T Count",
+        "Davies_GKSL": "Davies–GKSL (Glauber S4)",
+        "Davies_Metropolis": "Davies–GKSL (Metropolis)",
         "Davies_UnifK": "Davies–GKSL (Unif. k_G)",
-        "ClassHop_NN": "Classical Hopping (NN)",
-        "ClassHop_SE": "Classical Hopping (+SE)",
+        "Davies_NoBath": "Davies–GKSL (No Bath)",
+        "FullH_Gibbs": "Full-H Gibbs + Trapping",
         "RateNorm": "RateNorm (No Transport)",
         "Legacy_HakenStrobl_v1": "Legacy Haken–Strobl (v1)",
+        "ClassHop_NN": "Det.-Bal. Hopping (NN)",
         "Boltzmann_Eq": "Boltzmann Eq. (∞-Range)",
-        "Flank_NoGG": "Local 11-bp Flank A:T",
     }
     model_order = list(model_labels.keys())
-
-    # --- Panel A: Matched Concordance on Exact 3-mer + Exact 41-bp GC Cohorts ---
-    ax = axes[0]
-    t3gc = disc[disc["cohort_id"] == "3of3_exact_3mer_exactGC_same5kb"].set_index("model").loc[model_order]
-    d3gc = disc[disc["cohort_id"] == "2plus3_exact_3mer_exactGC_same5kb"].set_index("model").loc[model_order]
     y = np.arange(len(model_order))
-    off = 0.17
-
+    split_specs = [
+        ("chr22_discovery", "chr22 Discovery (n=1,375; 504 bins)", NAVY, "o", -0.22),
+        ("chr21_unseen",    "chr21 Unseen (n=1,268; 358 bins)",    TEAL, "s",  0.00),
+        ("chr20_unseen",    "chr20 Unseen (n=1,068; 662 bins)",    AMBER, "^", +0.22),
+    ]
     ax.axvline(0.50, color=CRIMSON, ls="--", lw=1.0, label="Chance (0.50)")
-    ax.errorbar(
-        t3gc["matched_concordance"], y - off,
-        xerr=[t3gc["matched_concordance"] - t3gc["concordance_ci95_lo"],
-              t3gc["concordance_ci95_hi"] - t3gc["matched_concordance"]],
-        fmt="o", color=NAVY, ecolor=NAVY, elinewidth=1.4, capsize=2.8, markersize=5.5,
-        label="3/3 Hotspots (n=1,375; 3-mer+GC)",
-    )
-    ax.errorbar(
-        d3gc["matched_concordance"], y + off,
-        xerr=[d3gc["matched_concordance"] - d3gc["concordance_ci95_lo"],
-              d3gc["concordance_ci95_hi"] - d3gc["matched_concordance"]],
-        fmt="s", color=TEAL, ecolor=TEAL, elinewidth=1.4, capsize=2.8, markersize=5.0,
-        label="≥2/3 Hotspots (n=2,951; 3-mer+GC)",
-    )
+    for sp_id, sp_lbl, col, mk, dy in split_specs:
+        sub = disc[(disc["split_id"] == sp_id) & (disc["cohort_id"] == "3of3_exact_3mer_exactGC_same5kb")].set_index("model").loc[model_order]
+        est = sub["matched_concordance"].values
+        lo = sub["concordance_block5kb_ci95_lo"].values
+        hi = sub["concordance_block5kb_ci95_hi"].values
+        ax.errorbar(
+            est, y + dy, xerr=[est - lo, hi - est],
+            fmt=mk, color=col, ecolor=col, elinewidth=1.2, capsize=2.2, markersize=4.4,
+            label=sp_lbl,
+        )
     ax.set_yticks(y)
     ax.set_yticklabels([model_labels[m] for m in model_order], fontsize=7.6)
     ax.invert_yaxis()
-    ax.set_xlim(0.445, 0.625)
-    ax.set_xlabel("Matched Case–Control Concordance (95% Boot CI)")
-    ax.set_title("A. Zero-Refit GSE272366 Discrimination")
+    ax.set_xlim(0.45, 0.76)
+    ax.set_xlabel("Matched Concordance (95% 5 kb Block-Bootstrap CI)")
+    ax.set_title("A. Multi-Chromosome Zero-Refit Replication (3/3 3-mer+GC)")
     ax.grid(axis="x", alpha=0.28, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1, fontsize=6.9, framealpha=0.96)
+    ax.legend(loc="lower right", fontsize=6.7, framealpha=0.96)
 
-    # --- Panel B: Paired Delta Concordance (Davies-GKSL minus Comparator) Across 4 Cohorts ---
-    ax = axes[1]
-    comp_models = ["RateNorm", "Boltzmann_Eq", "Legacy_HakenStrobl_v1", "ClassHop_NN", "Flank_NoGG"]
-    comp_short = ["vs. RateNorm\n(No Transp.)", "vs. Boltzmann\n(∞-Range)", "vs. Legacy\nHaken–Strobl", "vs. ClassHop\n(NN KMS)", "vs. Flank\nA:T Null"]
-    cohort_styles = [
-        ("3of3_exact_3mer_same5kb",           "3/3 Exact 3-mer (n=1,388)",       NAVY,   "o", -0.24),
-        ("3of3_exact_3mer_exactGC_same5kb",   "3/3 Exact 3-mer+GC (n=1,375)",    TEAL,   "s", -0.08),
-        ("2plus3_exact_3mer_exactGC_same5kb", "≥2/3 Exact 3-mer+GC (n=2,951)",   AMBER,  "^", +0.08),
-        ("3of3_exact_5mer_same5kb",           "3/3 Exact 5-mer (n=1,387)",       PURPLE, "D", +0.24),
+    # --- Panel B: Repeat/Density Stratification (Why G+T Spikes in Repeats & Reverses in Non-Repetitive DNA) ---
+    ax = axes[0, 1]
+    strata_rows = [
+        ("chr22_discovery",           "3of3_exact_3mer_exactGC_same5kb",         "All",            "chr22 All (3-mer+GC)"),
+        ("chr22_discovery",           "3of3_exact_3mer_exactGC_same5kb",         "GT_Repeat",      "chr22 (GT)n Repeat"),
+        ("chr22_discovery",           "3of3_exact_3mer_exactGC_same5kb",         "Non_Repetitive", "chr22 Non-Repetitive"),
+        ("chr22_discovery",           "3of3_exact_3mer_exactGC_exactGT_same5kb", "Non_Repetitive", "chr22 Non-Rep + Exact G+T"),
+        ("chr21_chr20_unseen_pooled", "3of3_exact_3mer_exactGC_same5kb",         "All",            "chr21+20 All (3-mer+GC)"),
+        ("chr21_chr20_unseen_pooled", "3of3_exact_3mer_exactGC_same5kb",         "GT_Repeat",      "chr21+20 (GT)n Repeat"),
+        ("chr21_chr20_unseen_pooled", "3of3_exact_3mer_exactGC_same5kb",         "Non_Repetitive", "chr21+20 Non-Repetitive"),
+        ("chr21_chr20_unseen_pooled", "3of3_exact_3mer_exactGC_exactGT_same5kb", "All",            "chr21+20 All + Exact G+T"),
     ]
-    yc = np.arange(len(comp_models))
-    ax.axvline(0.0, color=CRIMSON, ls="--", lw=1.0)
-    for cid, clbl, col, mk, dy in cohort_styles:
-        sub = disc[disc["cohort_id"] == cid].set_index("model").loc[comp_models]
-        est = sub["delta_Davies_minus_model"].values
-        lo = sub["delta_ci95_lo"].values
-        hi = sub["delta_ci95_hi"].values
+    ys = np.arange(len(strata_rows))
+    m_specs_b = [
+        ("Davies_GKSL",     "Davies–GKSL (Glauber S4)", NAVY,    "o", -0.24),
+        ("ClassHop_NN",     "Det.-Bal. Hopping (NN)",   TEAL,    "s", -0.08),
+        ("RateNorm",        "RateNorm (No Transport)",  AMBER,   "^", +0.08),
+        ("GT_Strand_Count", "Exploratory G+T Count",    CRIMSON, "D", +0.24),
+    ]
+    ax.axvline(0.50, color="#666666", ls="--", lw=1.0)
+    ax.axhline(3.5, color="#999999", ls=":", lw=1.0)
+    for m_key, m_lbl, col, mk, dy in m_specs_b:
+        ests, los, his = [], [], []
+        for sp, cid, st, _ in strata_rows:
+            r = strat[(strat["split_id"] == sp) & (strat["cohort_id"] == cid) & (strat["stratum"] == st) & (strat["model"] == m_key)].iloc[0]
+            ests.append(float(r["matched_concordance"]))
+            los.append(float(r["ci95_lo"]))
+            his.append(float(r["ci95_hi"]))
+        ests = np.array(ests); los = np.array(los); his = np.array(his)
         ax.errorbar(
-            est, yc + dy, xerr=[est - lo, hi - est],
-            fmt=mk, color=col, ecolor=col, elinewidth=1.2, capsize=2.3, markersize=4.6,
-            label=clbl,
+            ests, ys + dy, xerr=[np.maximum(0.0, ests - los), np.maximum(0.0, his - ests)],
+            fmt=mk, color=col, ecolor=col, elinewidth=1.15, capsize=2.1, markersize=4.3,
+            label=m_lbl,
         )
+    ax.set_yticks(ys)
+    ax.set_yticklabels([lbl for _, _, _, lbl in strata_rows], fontsize=7.6)
+    ax.invert_yaxis()
+    ax.set_xlim(0.42, 0.86)
+    ax.set_xlabel("Matched Concordance (95% 5 kb Block-Bootstrap CI)")
+    ax.set_title("B. Repeat Stratification & Exact G+T Matching")
+    ax.grid(axis="x", alpha=0.28, lw=0.6)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(loc="lower right", fontsize=6.7, framealpha=0.96)
+
+    # --- Panel C: Overlap-Free 1 Mb Block CV & Frozen Cross-Chr Transfer (Incremental Test) ---
+    ax = axes[1, 0]
+    cv_specs = [
+        ("Within_chr22_1Mb_5fold_CV_OverlapFree", "3of3_exact_3mer_exactGC_same5kb",         "All",            "chr22 CV: 3/3 3-mer+GC (All)"),
+        ("Within_chr22_1Mb_5fold_CV_OverlapFree", "3of3_exact_3mer_exactGC_same5kb",         "Non_Repetitive", "chr22 CV: 3/3 3-mer+GC (Non-Rep)"),
+        ("Within_chr22_1Mb_5fold_CV_OverlapFree", "2plus3_exact_3mer_exactGC_same5kb",       "All",            "chr22 CV: ≥2/3 3-mer+GC (All)"),
+        ("Within_chr22_1Mb_5fold_CV_OverlapFree", "3of3_exact_3mer_exactGC_exactGT_same5kb", "All",            "chr22 CV: 3/3 Exact G+T (All)"),
+        ("Frozen_chr22_to_unseen_chr21_chr20_pooled", "3of3_exact_3mer_exactGC_same5kb",         "All",            "chr22→21+20: 3/3 3-mer+GC (All)"),
+        ("Frozen_chr22_to_unseen_chr21_chr20_pooled", "3of3_exact_3mer_exactGC_same5kb",         "Non_Repetitive", "chr22→21+20: 3/3 (Non-Rep)"),
+        ("Frozen_chr22_to_unseen_chr21_chr20_pooled", "2plus3_exact_3mer_exactGC_same5kb",       "All",            "chr22→21+20: ≥2/3 3-mer+GC (All)"),
+        ("Frozen_chr22_to_unseen_chr21_chr20_pooled", "3of3_exact_3mer_exactGC_exactGT_same5kb", "All",            "chr22→21+20: 3/3 Exact G+T (All)"),
+    ]
+    yc = np.arange(len(cv_specs))
+    h_bar = 0.25
+    dav_v, pos_v, pd_v, add_v = [], [], [], []
+    for ev, cid, st, _ in cv_specs:
+        r = cv_df[(cv_df["evaluation"] == ev) & (cv_df["cohort_id"] == cid) & (cv_df["stratum"] == st)].iloc[0]
+        dav_v.append(float(r["zero_refit_Davies_C"]))
+        pos_v.append(float(r["position_only_C"]))
+        pd_v.append(float(r["position_plus_Davies_C"]))
+        add_v.append(float(r["added_C_Davies_over_Position"]))
+
+    ax.axvline(0.50, color="#666666", ls="--", lw=0.9)
+    ax.axhline(3.5, color="#999999", ls=":", lw=1.0)
+    ax.barh(yc - h_bar, dav_v, height=h_bar, color=TEAL, edgecolor="#111111", lw=0.5, label="Davies–GKSL (0 params)")
+    ax.barh(yc,         pos_v, height=h_bar, color=SLATE, edgecolor="#111111", lw=0.5, label="Position-Only Logistic (164 params)")
+    ax.barh(yc + h_bar, pd_v,  height=h_bar, color=NAVY, edgecolor="#111111", lw=0.5, label="Position + log(Davies)")
+
+    for i, (pv, adv) in enumerate(zip(pd_v, add_v)):
+        ax.text(pv + 0.008, i + 0.04, f"Δ={adv:+.4f}", va="center", ha="left", fontsize=6.8,
+                fontweight="bold", color=NAVY if adv > 0 else CRIMSON)
 
     ax.set_yticks(yc)
-    ax.set_yticklabels(comp_short, fontsize=7.6)
+    ax.set_yticklabels([lbl for _, _, _, lbl in cv_specs], fontsize=7.4)
     ax.invert_yaxis()
-    ax.set_xlim(-0.04, 0.145)
-    ax.set_xlabel("Paired Δ Concordance (Davies–GKSL − Null)")
-    ax.set_title("B. Paired Advantage Across 4 Matched Cohorts")
+    ax.set_xlim(0.48, 0.92)
+    ax.set_xlabel("Out-of-Sample Matched Concordance (Overlap-Free)")
+    ax.set_title("C. 1 Mb CV & Frozen Cross-Chr Transfer vs. Supervised Seq.")
     ax.grid(axis="x", alpha=0.28, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=6.5, framealpha=0.96, columnspacing=0.9)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.50, -0.15), ncol=3, fontsize=6.6, framealpha=0.96)
 
-    # --- Panel C: Full chr22 5'-GG/3'-GG Polarity Asymmetry & Cellular G4 Depletion ---
-    ax = axes[2]
-    # Show two empirical signatures side by side with twin y-axes or normalized odds ratios
-    dual_r = ctx.loc["Dual_plus_2of3_chr22"]
-    trip_r = ctx.loc["Triple_3of3_chr22"]
-    bg_r = ctx.loc["Same5kb_Unhit_BG_chr22"]
+    # --- Panel D: Single-Unit Odds Ratio Comparison Across chr22, chr21, chr20 & Pooled ---
+    ax = axes[1, 1]
+    chroms_d = ["chr22", "chr21", "chr20", "chr22_21_20_pooled"]
+    clbls_d = ["chr22\n(Disc.)", "chr21\n(Unseen)", "chr20\n(Unseen)", "Pooled\n(3 Chr)"]
+    xd = np.arange(len(chroms_d))
+    w_d = 0.25
 
-    cats = [
-        "5'-GG / 3'-GG\nPolarity (Dual+)",
-        "5'-GG / 3'-GG\nPolarity (BG)",
-        "G4 Motif %\n(Same-5kb BG)",
-        "G4 Motif %\n(Dual+ ≥2/3)",
-        "G4 Motif %\n(Triple 3/3)",
-    ]
-    vals_c = [
-        float(dual_r["ratio_5pGG_to_3pGG"]),
-        float(bg_r["ratio_5pGG_to_3pGG"]),
-        float(bg_r["g4_fraction_pct"]),
-        float(dual_r["g4_fraction_pct"]),
-        float(trip_r["g4_fraction_pct"]),
-    ]
-    cols_c = [TEAL, SLATE, NAVY, AMBER, CRIMSON]
-    xc = np.arange(len(cats))
-    bars = ax.bar(xc, vals_c, width=0.60, color=cols_c, edgecolor="#111111", lw=0.65)
-    ax.axvline(1.5, color="#888888", ls=":", lw=1.0)
+    or_g4_d, or_53_d, or_53_t = [], [], []
+    for ch in chroms_d:
+        rd = ctx[(ctx["chromosome"] == ch) & (ctx["stratum"] == f"Dual_plus_2of3_{ch}")].iloc[0]
+        rt = ctx[(ctx["chromosome"] == ch) & (ctx["stratum"] == f"Triple_3of3_{ch}")].iloc[0]
+        or_g4_d.append(float(rd["g4_OR_vs_BG"]))
+        or_53_d.append(float(rd["OR_5pGG_vs_3pGG_rel_BG"]))
+        or_53_t.append(float(rt["OR_5pGG_vs_3pGG_rel_BG"]))
 
-    annots = [
-        f"{vals_c[0]:.2f}×\n(OR={dual_r['OR_5pGG_vs_3pGG_rel_BG']:.2f})",
-        f"{vals_c[1]:.2f}×\n(null)",
-        f"{vals_c[2]:.2f}%\n(ref)",
-        f"{vals_c[3]:.2f}%\n(OR={dual_r['g4_OR_vs_BG']:.2f})",
-        f"{vals_c[4]:.2f}%\n(OR={trip_r['g4_OR_vs_BG']:.2f})",
-    ]
-    for b, a_txt, col in zip(bars, annots, cols_c):
-        ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.04, a_txt,
-                ha="center", va="bottom", fontsize=6.7, fontweight="bold", color=col)
+    b1 = ax.bar(xd - w_d, or_g4_d, width=w_d, color=CRIMSON, edgecolor="#111111", lw=0.6,
+                label="G4 Motif Odds Ratio (≥2/3 vs. BG)")
+    b2 = ax.bar(xd,       or_53_d, width=w_d, color=TEAL, edgecolor="#111111", lw=0.6,
+                label="5'-GG / 3'-GG Polarity OR (≥2/3)")
+    b3 = ax.bar(xd + w_d, or_53_t, width=w_d, color=AMBER, edgecolor="#111111", lw=0.6,
+                label="5'-GG / 3'-GG Polarity OR (3/3)")
+    ax.axhline(1.0, color="#222222", ls="--", lw=1.0, label="No Enrichment / Depletion (OR = 1.0)")
 
-    ax.text(0.5, 2.08, "GG Polarity\n(p=1.7×10⁻⁶⁰)", ha="center", va="top", fontsize=7.0,
-            color=TEAL, fontweight="bold")
-    ax.text(3.0, 2.08, "Cellular G4 Depletion\n(An et al. 2021; p=8.0×10⁻¹⁷)", ha="center", va="top", fontsize=7.0,
-            color=CRIMSON, fontweight="bold")
+    for bars, col in [(b1, CRIMSON), (b2, TEAL), (b3, AMBER)]:
+        for b in bars:
+            v = b.get_height()
+            if 0.85 <= v <= 0.99:
+                ax.text(b.get_x() + b.get_width() / 2, v * 0.88, f"{v:.2f}",
+                        ha="center", va="top", fontsize=6.7, fontweight="bold", color="white")
+            else:
+                ax.text(b.get_x() + b.get_width() / 2, v * 1.06, f"{v:.2f}",
+                        ha="center", va="bottom", fontsize=6.7, fontweight="bold", color=col)
 
-    ax.set_xticks(xc)
-    ax.set_xticklabels(cats, fontsize=7.0)
-    ax.set_ylim(0, 2.22)
-    ax.set_ylabel("5'-GG/3'-GG Ratio (left) | G4 Fraction % (right)")
-    ax.set_title("C. chr22 Polarity & Cellular G4 Depletion")
-    ax.grid(axis="y", alpha=0.25, lw=0.6)
+    ax.set_yscale("log")
+    ax.set_ylim(0.20, 3.3)
+    ax.set_yticks([0.25, 0.5, 1.0, 2.0])
+    ax.set_yticklabels(["0.25", "0.50", "1.00", "2.00"])
+    ax.set_xticks(xd)
+    ax.set_xticklabels(clbls_d, fontsize=7.8)
+    ax.set_ylabel("Odds Ratio vs. Same-5kb Unhit Background (log scale)")
+    ax.set_title("D. Multi-Chromosome G4 Depletion & GG Polarity Heterogeneity")
+    ax.grid(axis="y", alpha=0.28, lw=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
+    ax.legend(loc="upper right", fontsize=6.5, framealpha=0.96)
 
     for ext in ("png", "svg"):
         fig.savefig(ASSET_DIR / f"fig6_human_8oxog_gse272366_validation.{ext}", bbox_inches="tight")
@@ -939,8 +994,8 @@ def make_figS1():
         "RateNorm": "RateNorm\n(No Transport)",
         "Legacy_HakenStrobl_v1": "Legacy HS v1\n(ρ=0.998 RN)",
         "Davies_UnifK": "Davies–GKSL\n(Unif. k_G)",
-        "Davies_GKSL": "Davies–GKSL\n(KMS Primary)",
-        "ClassHop_NN": "ClassHop NN\n(KMS)",
+        "Davies_GKSL": "Davies–GKSL\n(Glauber S4)",
+        "ClassHop_NN": "Det.-Bal. NN\n(Hopping)",
     }
     comp_df = m5_comp.set_index("model").loc[list(m_lbls.keys())]
     y_m = np.arange(len(m_lbls))

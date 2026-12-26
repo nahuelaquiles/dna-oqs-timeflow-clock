@@ -195,13 +195,41 @@ def verify_choi_ppt_full_9x9(W_pauli, E_eV, t_s, gamma_phi=1.0e13):
 
 
 def find_first_ppt_time_ps(W_pauli, E_eV, gamma_phi=1.0e13):
-    """Find exact first time t_PPT (ps) where Choi partial transpose becomes PSD."""
-    f = lambda t_ps: choi_ppt_min_eig(W_pauli, E_eV, t_ps * 1e-12, gamma_phi=gamma_phi)
-    lo = 0.05
-    hi = 0.5
-    while f(hi) < 0.0 and hi < 1e4:
-        hi *= 2.0
-    return float(brentq(f, lo, hi, xtol=1e-12, rtol=1e-12))
+    """
+    Find exact first time t_PPT (ps) where Choi partial transpose becomes PSD.
+
+    For each pair i < j, the 2x2 partial-transpose block is PSD iff
+        A_ij(t) * A_ji(t) >= exp(-2 * g_ij * t),   A(t) = exp(t * W_pauli).
+    Taking logarithms yields the strictly monotonic condition
+        h_ij(t) = log(A_ij(t) * A_ji(t)) + 2 * g_ij * t = 0
+    whose slope is O(g_ij) ~ 2e13 s^-1 (20 ps^-1), avoiding the flat O(1e-11)
+    eigenvalue slope near crossing and ensuring deterministic cross-environment
+    agreement to < 1e-12 ps.
+    """
+    Gamma_out = -np.diag(W_pauli)
+    t_cross_max = 0.0
+    for i in range(3):
+        for j in range(i + 1, 3):
+            g_ij = gamma_phi + 0.5 * (Gamma_out[i] + Gamma_out[j])
+
+            def h_ij(t_ps: float) -> float:
+                t_s = t_ps * 1e-12
+                A_t = expm(W_pauli * t_s)
+                prod = float(max(A_t[i, j], 0.0) * max(A_t[j, i], 0.0))
+                if prod <= 0.0:
+                    return -1e30
+                return math.log(prod) + 2.0 * g_ij * t_s
+
+            lo = 0.05
+            hi = 0.5
+            while h_ij(lo) >= 0.0 and lo > 1e-6:
+                lo *= 0.5
+            while h_ij(hi) < 0.0 and hi < 1e4:
+                hi *= 2.0
+            t_ij = float(brentq(h_ij, lo, hi, xtol=1e-14, rtol=1e-14))
+            if t_ij > t_cross_max:
+                t_cross_max = t_ij
+    return t_cross_max
 
 
 def analyze_gksl_system(name, E_eV, V1_eV, nu_imag_cm1_H, k_down_20, k_down_21,
@@ -565,6 +593,72 @@ r_le_ceil_20k = p_seal_ceil_20k / (1.0 - p_seal_ceil_20k)
 print(f"\nCONDITIONAL EDITING BOUNDS (against 14.5 sSNVs/yr SBS5 rate):")
 print(f"  At N_BER = 15k/d ({nascent_mispairs_yr_15k:.1f} nascent mispairs/yr): editing >= {100*(1-p_seal_ceil_15k):.2f}% (r_le <= {r_le_ceil_15k:.4f})")
 print(f"  At N_BER = 20k/d ({nascent_mispairs_yr_20k:.1f} nascent mispairs/yr): editing >= {100*(1-p_seal_ceil_20k):.2f}% (r_le <= {r_le_ceil_20k:.4f})")
+
+# Explicit Encounter-vs-Completed-Repair Renewal Sensitivity (Editorial Audit p. 7):
+#   Per-fresh-encounter wrong-incorporation probability: e = q * [f*c + w*(r+c)] / D
+#   Completed-repair renewal probability under independent encounter recycling:
+#       P_ren(s) = e / [e + (1 - q) * s],  where s = k_pol,corr / (k_pol,corr + k_off,corr).
+#   Evaluated for BOTH q = 0.75 (3 incorrect substrates pooled equally) and q = 0.25
+#   (single G*T mismatch channel alone) across s in {0.10, 0.25, 0.50, 0.80, 1.00}.
+p_seal_ref = 0.002 / (1.0 + 0.002)
+p_fix_ref = p_seal_ref * 0.50 + (1.0 - p_seal_ref) * delta_edit
+ren_rows = []
+for q_lbl, q_val in [
+    ("Single_mismatch_GT_only_q0p25", 0.25),
+    ("Three_incorrect_pooled_q0p75", 0.75),
+]:
+    e_tH, e_wH, e_totH = polb_active_site_ctmc(800.0, k_f_H, k_r_H, 300.0, 0.120, p_wrong_dntp=q_val)
+    e_tD, e_wD, e_totD = polb_active_site_ctmc(800.0, k_f_H / KIE_EMP, k_r_H / KIE_EMP, 300.0, 0.120, p_wrong_dntp=q_val)
+    # Row 0: Per-fresh-encounter (no recycling denominator)
+    snv_enc_taut_H = 15000.0 * 365.25 * (lp_weight_taut * e_tH) * p_fix_ref
+    snv_enc_wob_H = 15000.0 * 365.25 * (lp_weight_wob * e_wH) * p_fix_ref
+    snv_enc_tot_H = snv_enc_taut_H + snv_enc_wob_H
+    snv_enc_tot_D = 15000.0 * 365.25 * (lp_weight_taut * e_tD + lp_weight_wob * e_wD) * p_fix_ref
+    ren_rows.append({
+        "substrate_model": q_lbl,
+        "q_wrong_dntp": q_val,
+        "event_definition": "Per_fresh_dNTP_encounter",
+        "s_correct_accept_prob": np.nan,
+        "p_err_taut_H2O": e_tH,
+        "p_err_wob_H2O": e_wH,
+        "p_err_tot_H2O": e_totH,
+        "p_err_tot_D2O": e_totD,
+        "KIE_tot_D2O": e_totH / e_totD,
+        "sSNVs_yr_POLB_total_15k_r002": snv_enc_tot_H,
+        "sSNVs_yr_OQS_taut_15k_r002": snv_enc_taut_H,
+        "ratio_vs_14p5_SBS5_pct": 100.0 * snv_enc_tot_H / NEURON_SBS5_EMP,
+        "KIE_annual_POLB_15k_r002": snv_enc_tot_H / snv_enc_tot_D,
+    })
+    for s_val in [1.0, 0.80, 0.50, 0.25, 0.10]:
+        denom_H = e_totH + (1.0 - q_val) * s_val
+        denom_D = e_totD + (1.0 - q_val) * s_val
+        P_tH, P_wH, P_totH = e_tH / denom_H, e_wH / denom_H, e_totH / denom_H
+        P_tD, P_wD, P_totD = e_tD / denom_D, e_wD / denom_D, e_totD / denom_D
+        snv_ren_taut_H = 15000.0 * 365.25 * (lp_weight_taut * P_tH) * p_fix_ref
+        snv_ren_wob_H = 15000.0 * 365.25 * (lp_weight_wob * P_wH) * p_fix_ref
+        snv_ren_tot_H = snv_ren_taut_H + snv_ren_wob_H
+        snv_ren_tot_D = 15000.0 * 365.25 * (lp_weight_taut * P_tD + lp_weight_wob * P_wD) * p_fix_ref
+        ren_rows.append({
+            "substrate_model": q_lbl,
+            "q_wrong_dntp": q_val,
+            "event_definition": f"Completed_repair_renewal_s{s_val:.2f}",
+            "s_correct_accept_prob": s_val,
+            "p_err_taut_H2O": P_tH,
+            "p_err_wob_H2O": P_wH,
+            "p_err_tot_H2O": P_totH,
+            "p_err_tot_D2O": P_totD,
+            "KIE_tot_D2O": P_totH / P_totD,
+            "sSNVs_yr_POLB_total_15k_r002": snv_ren_tot_H,
+            "sSNVs_yr_OQS_taut_15k_r002": snv_ren_taut_H,
+            "ratio_vs_14p5_SBS5_pct": 100.0 * snv_ren_tot_H / NEURON_SBS5_EMP,
+            "KIE_annual_POLB_15k_r002": snv_ren_tot_H / snv_ren_tot_D,
+        })
+
+df_renewal = pd.DataFrame(ren_rows)
+df_renewal.to_csv(DATA_DIR / "m2_polb_encounter_vs_renewal_sensitivity.csv", index=False)
+print("\nEncounter-vs-Completed-Repair Renewal Sensitivity (Intermediate Lock, 15k/d, r=0.002):")
+print(df_renewal[["substrate_model", "event_definition", "p_err_tot_H2O",
+                  "sSNVs_yr_POLB_total_15k_r002", "ratio_vs_14p5_SBS5_pct", "KIE_tot_D2O"]].to_string(index=False))
 
 
 # =============================================================================
@@ -1019,13 +1113,14 @@ theta_opt_1N_deg = float(_thetas_13[_opt_idx])
 print(f"  Exact 13-angle oriented 1N CISS60 sweep: max|dPhi_pol|/mean_13(Phi_b) = {ciss_1N_13angle_polarity_pct:.6f}% "
       f"(peak at theta = {theta_opt_1N_deg:.1f} deg, trace err = {_max_bm_err:.2e})")
 
-# Exact 3D isotropic ensemble averages (+50 uT, -50 uT, 40 uT, 0.5 uT)
+# Exact 3D isotropic ensemble averages (+50 uT, -50 uT, 50.05 uT Sq, 0.5 uT)
 pb_iso_p50, pf_iso_p50, err_iso_p50 = solve_1N_ciss_isotropic_3d(+50.0)
 pb_iso_m50, pf_iso_m50, err_iso_m50 = solve_1N_ciss_isotropic_3d(-50.0)
+pb_iso_50p05, pf_iso_50p05, err_iso_50p05 = solve_1N_ciss_isotropic_3d(50.05)
 pb_iso_0p5, pf_iso_0p5, err_iso_0p5 = solve_1N_ciss_isotropic_3d(0.5)
 print(f"  3D Isotropic ensemble (12x24 GL): +50 uT Phi_f={pf_iso_p50:.6f}, -50 uT Phi_f={pf_iso_m50:.6f} "
-      f"(polarity shift={100*(pf_iso_m50-pf_iso_p50):.2e} pp), 0.5 uT Phi_f={pf_iso_0p5:.6f} "
-      f"(HMF shift={100*(pf_iso_0p5-pf_iso_p50):+.5f} pp)")
+      f"(polarity shift={100*(pf_iso_m50-pf_iso_p50):.2e} pp), 50.05 uT Sq shift={100*(pf_iso_50p05-pf_iso_p50):+.6f} pp, "
+      f"0.5 uT Phi_f={pf_iso_0p5:.6f} (HMF shift={100*(pf_iso_0p5-pf_iso_p50):+.5f} pp)")
 
 geo_specs = [
     ("Polarity_50uT_B_vs_minusB",        50.0, theta_opt_1N_deg, -50.0, theta_opt_1N_deg, 60.0, "chiral_minus_chi", "Oriented_75deg", 2.0,  "Oriented_CISS_Conditional", "Oriented 1N CISS60 chiral -chi projector (+50 vs -50 uT at 75 deg)"),
@@ -1033,8 +1128,8 @@ geo_specs = [
     ("Inclination_50uT_0_vs_90deg",      50.0,  0.0,              50.0,  90.0,            60.0, "chiral_minus_chi", "Oriented_0_90",  2.0,  "Oriented_CISS_Conditional", "Geomagnetic inclination contrast (0 vs 90 deg at 50 uT)"),
     ("Hypomagnetic_0p5uT_vs_50uT",       50.0, theta_opt_1N_deg,   0.5, theta_opt_1N_deg, 60.0, "chiral_minus_chi", "Oriented_75deg", 2.0,  "Oriented_Falsifier_HMF",   "Hypomagnetic chamber / Mars shield (0.5 vs 50 uT at 75 deg)"),
     ("ISS_LEO_40uT_vs_0p5uT",            40.0, theta_opt_1N_deg,   0.5, theta_opt_1N_deg, 60.0, "chiral_minus_chi", "Oriented_75deg", 2.0,  "Oriented_ISS_40uT",        "ISS LEO orbital field (40 uT vs 0.5 uT HMF at 75 deg)"),
-    ("Geomagnetic_Storm_500nT",          50.0, theta_opt_1N_deg,  50.5, theta_opt_1N_deg, 60.0, "chiral_minus_chi", "Oriented_75deg", 2.0,  "Sub_0p1pct_Weak",          "Severe geomagnetic storm (+500 nT scalar shift at 50 uT)"),
-    ("Quiet_Sq_Diurnal_50nT",            50.0, theta_opt_1N_deg,  50.05,theta_opt_1N_deg, 60.0, "chiral_minus_chi", "Oriented_75deg", 2.0,  "Excluded_Unobservable",    "Quiet solar Sq diurnal / 27-d Bartels (+50 nT scalar ripple)"),
+    ("Geomagnetic_Storm_500nT",          50.0, theta_opt_1N_deg,  50.5, theta_opt_1N_deg, 60.0, "chiral_minus_chi", "Oriented_75deg", 2.0,  "Sub_0p1pct_Weak",          "Severe geomagnetic storm (+500 nT scalar shift at 50 uT, oriented 75 deg)"),
+    ("Quiet_Sq_Diurnal_50nT",            50.0, theta_opt_1N_deg,  50.05,theta_opt_1N_deg, 60.0, "chiral_minus_chi", "Oriented_75deg", 2.0,  "Excluded_Unobservable",    "Quiet solar Sq diurnal / 27-d Bartels (+50 nT scalar ripple, oriented 75 deg)"),
     ("Achiral_Control_chi0_Polarity",    50.0, theta_opt_1N_deg, -50.0, theta_opt_1N_deg,  0.0, "chiral_minus_chi", "Oriented_75deg", 2.0,  "Numerical_Zero_Symmetry",  "Achiral control (chi=0 deg; parity enforces zero polarity)"),
     ("Fast_Relaxation_5ps_Control",      50.0, theta_opt_1N_deg, -50.0, theta_opt_1N_deg, 60.0, "chiral_minus_chi", "Oriented_75deg", 5e-6, "Numerical_Zero_Relaxation","Fast-relaxing free O2*- / G*+ (tau_rel=5 ps << T_L=713.65 ns)"),
 ]
@@ -1078,6 +1173,8 @@ for name, bA, bB, pbA, phiA, errA, pbB, phiB, errB, verdict, desc in [
      "Isotropic_Cancellation_Null", "3D isotropic ensemble average (+50 vs -50 uT; exact parity cancellation)"),
     ("Hypomagnetic_0p5uT_Isotropic_3D_Avg", 50.0, 0.5, pb_iso_p50, pf_iso_p50, err_iso_p50, pb_iso_0p5, pf_iso_0p5, err_iso_0p5,
      "Isotropic_114x_Attenuated", "3D isotropic ensemble average (0.5 vs 50 uT; 114x smaller than oriented 75 deg)"),
+    ("Quiet_Sq_Diurnal_50nT_Isotropic_3D_Avg", 50.0, 50.05, pb_iso_p50, pf_iso_p50, err_iso_p50, pb_iso_50p05, pf_iso_50p05, err_iso_50p05,
+     "Excluded_Unobservable_Isotropic", "3D isotropic ensemble average (+50 nT quiet Sq ripple; 124x smaller than oriented 75 deg)"),
 ]:
     dphi_pct = 100.0 * (phiB - phiA)
     abs_dphi = abs(dphi_pct)
@@ -1263,6 +1360,7 @@ row_iso_pol = df_m4_geo[df_m4_geo["scenario"] == "Polarity_50uT_Isotropic_3D_Avg
 row_iso_hmf = df_m4_geo[df_m4_geo["scenario"] == "Hypomagnetic_0p5uT_Isotropic_3D_Avg"].iloc[0]
 row_stm = df_m4_geo[df_m4_geo["scenario"] == "Geomagnetic_Storm_500nT"].iloc[0]
 row_sq  = df_m4_geo[df_m4_geo["scenario"] == "Quiet_Sq_Diurnal_50nT"].iloc[0]
+row_iso_sq = df_m4_geo[df_m4_geo["scenario"] == "Quiet_Sq_Diurnal_50nT_Isotropic_3D_Avg"].iloc[0]
 row_ach = df_m4_geo[df_m4_geo["scenario"] == "Achiral_Control_chi0_Polarity"].iloc[0]
 row_fst = df_m4_geo[df_m4_geo["scenario"] == "Fast_Relaxation_5ps_Control"].iloc[0]
 
@@ -1313,6 +1411,7 @@ checks = {
         float(row_pol["abs_delta_Phi_f_pct_pts"]) > 1.0
         and float(row_hmf["abs_delta_Phi_f_pct_pts"]) > 1.0
         and float(row_sq["abs_delta_Phi_f_pct_pts"]) < 0.01
+        and float(row_iso_sq["abs_delta_Phi_f_pct_pts"]) < 1e-4
         and float(row_ach["abs_delta_Phi_f_pct_pts"]) < 1e-10
         and float(row_fst["abs_delta_Phi_f_pct_pts"]) < 1e-10
     ),
@@ -1326,8 +1425,17 @@ checks = {
     ),
 }
 
+ren_q075_s1 = df_renewal[
+    (df_renewal["substrate_model"] == "Three_incorrect_pooled_q0p75")
+    & (df_renewal["event_definition"] == "Completed_repair_renewal_s1.00")
+].iloc[0]
+ren_q025_s1 = df_renewal[
+    (df_renewal["substrate_model"] == "Single_mismatch_GT_only_q0p25")
+    & (df_renewal["event_definition"] == "Completed_repair_renewal_s1.00")
+].iloc[0]
+
 summary = {
-    "version": "2.0.0",
+    "version": "3.0.0",
     "seed": SEED,
     "T_K": T_K,
     "kBT_eV": kBT_eV,
@@ -1362,6 +1470,10 @@ summary = {
         "polb_ref_ratio_SBS5_total_pct": float(100.0 * ref_pt["ratio_vs_neuron_SBS5_total"]),
         "polb_ref_ratio_SBS5_OQS_taut_pct": float(100.0 * ref_pt["ratio_vs_neuron_SBS5_OQS_taut"]),
         "polb_ref_ratio_total16_pct": float(100.0 * ref_pt["ratio_vs_neuron_total_16yr"]),
+        "polb_ref_renewal_s1_q075_p_err": float(ren_q075_s1["p_err_tot_H2O"]),
+        "polb_ref_renewal_s1_q075_sSNVs_yr": float(ren_q075_s1["sSNVs_yr_POLB_total_15k_r002"]),
+        "polb_ref_renewal_s1_q025_p_err": float(ren_q025_s1["p_err_tot_H2O"]),
+        "polb_ref_renewal_s1_q025_sSNVs_yr": float(ren_q025_s1["sSNVs_yr_POLB_total_15k_r002"]),
         "polb_high_sens_sSNVs_yr_total": float(high_pt["sSNVs_yr_POLB_total_H2O"]),
         "polb_high_sens_ratio_SBS5_total_pct": float(100.0 * high_pt["ratio_vs_neuron_SBS5_total"]),
         "conditional_editing_clearance_floor_15k_pct": float(100.0 * (1.0 - p_seal_ceil_15k)),
@@ -1411,6 +1523,7 @@ summary = {
         "m4_ciss_isotropic_HMF_pct": float(row_iso_hmf["abs_delta_Phi_f_pct_pts"]),
         "m4_ciss_storm_500nT_pct": float(row_stm["abs_delta_Phi_f_pct_pts"]),
         "m4_ciss_quiet_Sq_50nT_pct": float(row_sq["abs_delta_Phi_f_pct_pts"]),
+        "m4_ciss_quiet_Sq_50nT_isotropic_pct": float(row_iso_sq["abs_delta_Phi_f_pct_pts"]),
         "m4_ciss_achiral_chi0_pct": float(row_ach["abs_delta_Phi_f_pct_pts"]),
         "m4_ciss_fast_5ps_pct": float(row_fst["abs_delta_Phi_f_pct_pts"]),
         "m4_closed_shell_BDNA_P_triplet": p_trip_bdna,

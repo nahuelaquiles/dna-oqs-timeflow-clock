@@ -1,10 +1,9 @@
-# MANUALLY WRITTEN
-# Python dependencies for dna-oqs-timeflow-clock (v2.0.0)
-# Tested reproducible environment:
-#   Python 3.12, numpy 2.3.5, scipy 1.18.1, pandas 2.3.3, matplotlib 3.11.2, openpyxl 3.1.5
-# Note: numpy>=2.0.0 is required for np.trapezoid.
-numpy>=2.0.0
-scipy>=1.14.0
-pandas>=2.2.0
-matplotlib>=3.9.0
-openpyxl>=3.1.0
+# Locked reproducible Python environment for dna-oqs-timeflow-clock (v3.0.0)
+# Tested and verified on Python 3.12.16 (with OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1)
+# Note: numpy>=2.0.0 is required for np.trapezoid; scikit-learn is required for Module 6 overlap-free CV/transfer.
+numpy==2.3.5
+scipy==1.18.1
+pandas==2.3.3
+matplotlib==3.11.2
+scikit-learn==1.9.1
+openpyxl==3.1.5

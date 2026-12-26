@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 Human CRY1 (Cryptochrome Circadian Regulator 1; GRCh38 NC_000012.12, minus strand)
-v2.0.0 Application of the Strand-Symmetric KMS Davies-GKSL DNA Circuit Framework:
+v3.0.0 Application of the Strand-Symmetric Glauber KMS Davies-GKSL DNA Circuit Framework:
   - Tier 1-3 CRY1 Gene-Scale & CDS Odometer Budget (explicit single-copy allele & diploid 2-copy)
-  - Exact eigenbasis Davies-GKSL pi-Stack DNA Circuits across 6 native 60 bp CRY1 loci
+  - Exact eigenbasis Glauber Davies-GKSL (Eq. S4) pi-Stack DNA Circuits across 6 native 60 bp CRY1 loci
     (with no-G4-bonus and RateNorm ablations; exact strand-symmetric G4 sequence mask)
   - Real vs. Fake Controls (unfiltered N=200 strand-balanced GC-matched duplex,
     Eulerian dinuc, mononuc, and exact uncoupled null t_nn=0)
@@ -13,7 +13,7 @@ v2.0.0 Application of the Strand-Symmetric KMS Davies-GKSL DNA Circuit Framework
     localized-injection ratios + explicit absolute deltas)
   - Publication-Grade 3-Panel Supplementary Figure S2 (PNG + SVG)
 
-Imports the exact certified v2.0.0 solver from scripts/run_dna_circuit_and_ltee_module5.py
+Imports the exact certified v3.0.0 Glauber Eq. S4 solver from scripts/run_dna_circuit_and_ltee_module5.py
 with ZERO parameter changes (SEED = 20261225).
 """
 

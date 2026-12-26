@@ -1,4 +1,4 @@
-% MANUALLY WRITTEN (v2.0.0)
+% MANUALLY WRITTEN (v3.0.0)
 \documentclass[11pt,letterpaper]{article}
 
 \usepackage[T1]{fontenc}
@@ -37,7 +37,7 @@
 
 \begin{center}
   {\Large\bfseries Supplementary Information}\\[8pt]
-  {\large\bfseries Open-quantum kinetics and thermal hole transport predict human DNA oxidation hotspots and mutagenesis}\\[6pt]
+  {\large\bfseries Testing open-quantum kinetics and thermal hole transport against sequence context in human DNA oxidation and mutagenesis}\\[6pt]
   {\normalsize Nahuel Aquiles Garcia$^{1,2,*}$}\\[3pt]
   {\small $^{1}$GECORP, Av.\ Juan Manuel de Rosas 899, San Miguel del Monte, Buenos Aires, Argentina}\\
   {\small $^{2}$Department of Clinical Biochemistry, Aalborg University Hospital, Aalborg, Denmark}\\
@@ -49,13 +49,13 @@
 
 \noindent\textbf{Contents}
 \begin{itemize}
-  \item \textbf{Supplementary Methods:} Block-decoupled Davies--GKSL dynamics, exact Choi positive-partial-transpose (PPT) separability audit, asymmetric Eckart quadrature, absorbing-chain $\POLB$ CTMC and viscosity controls, 12D $^{14}\mathrm{N}$ CISS--Haberkorn--GKSL with 3D isotropic averaging, exact eigenbasis KMS Davies--GKSL DNA circuits, and \texttt{GSE272366} 8-model benchmark equations.
+  \item \textbf{Supplementary Methods:} Block-decoupled Davies--GKSL dynamics, exact Choi positive-partial-transpose (PPT) separability audit (Brent's method), asymmetric Eckart quadrature, absorbing-chain $\POLB$ encounter-vs-renewal CTMC and viscosity controls, 12D $^{14}\mathrm{N}$ CISS--Haberkorn--GKSL with 3D isotropic averaging, synchronized Glauber KMS Davies--GKSL DNA circuits, and multi-chromosome \texttt{GSE272366} preprocessing, archive inventory, and 12-model protocol.
   \item \textbf{Supplementary Note S1:} Certified Tier~1 and Tier~2 Audit Tables (Supplementary Tables~S1--S3).
   \item \textbf{Supplementary Note S2:} Four-Locus Real-vs-Fake Human DNA Circuit Controls and G4-Bonus Ablation (Supplementary Table~S4).
-  \item \textbf{Supplementary Note S3:} Empirical Audit on the 60{,}000-Generation \textit{Escherichia coli} B REL606 LTEE, Five-Model Comparison, and 61-bp Proximal-Pair Analysis (Supplementary Figure~S1 and Supplementary Table~S5).
-  \item \textbf{Supplementary Note S4:} Complete 21-Check Deterministic Verification Ledger (Supplementary Table~S6).
-  \item \textbf{Supplementary Note S5:} Zero-Refit Out-of-Sample Circadian Locus Validation: Human \textit{CRY1} (Supplementary Figure~S2 and Supplementary Table~S7).
-  \item \textbf{Supplementary Note S6:} Independent Zero-Refit Human HAP1 Chromosome~22 8-oxoG-seq Benchmark (\texttt{GSE272366}) and Complete 21-Table Supplementary Data Index (Supplementary Tables~S8--S9).
+  \item \textbf{Supplementary Note S3:} Empirical Audit on the \textit{Escherichia coli} B REL606 LTEE (sampled to 63{,}000 generations), Five-Model Comparison, and 61-bp Proximal-Pair Analysis (Supplementary Figure~S1 and Supplementary Table~S5).
+  \item \textbf{Supplementary Note S4:} Complete 22-Check Deterministic Verification Ledger (Supplementary Table~S6).
+  \item \textbf{Supplementary Note S5:} Zero-Refit Out-of-Sample Circadian Locus Portability Audit: Human \textit{CRY1} (Supplementary Figure~S2 and Supplementary Table~S7).
+  \item \textbf{Supplementary Note S6:} Multi-Chromosome Zero-Refit Human HAP1 8-oxoG-seq Benchmark (\texttt{GSE272366}: \texttt{chr22}, \texttt{chr21}, \texttt{chr20}) and Complete 24-Table Supplementary Data Index (Supplementary Tables~S8--S9).
 \end{itemize}
 \vspace{6pt}
 
@@ -75,55 +75,64 @@ For the resulting qutrit dynamical map $\Phi_{t}$, the coherence $1/3$-amplitude
   A_{ij}(t)\,A_{ji}(t) \ge \exp(-2\,g_{ij}\,t) \qquad \forall\, i \neq j.
   \label{eq:s_choi_ppt}
 \end{equation}
-Because detailed balance renders the Petz recovery map for the Gibbs reference state identical to $\mathbf{A}(t)$ on populations with identical coherence-damping magnitudes, Eq.~\eqref{eq:s_choi_ppt} applies equally to the Petz reverse channel. Across all eight system--isotope combinations, the minimum partial-transpose eigenvalue is strictly negative at $t_{1/3}$ ($-0.1102$ to $-0.1111$) and at $1.0\,\mathrm{ps}$ ($-1.27\times 10^{-8}$ to $-1.51\times 10^{-5}$), crossing zero at the exact Choi PPT lower bound $t_{\mathrm{PPT}} = 1.2496$--$2.4859\,\mathrm{ps}$ (Supplementary Table~\ref{tab:s1_gksl}). Under the computational-basis stabilizer convention, the stationary Gibbs state $\rho_{\mathrm{Gibbs}}$ is a diagonal convex mixture ($\RoM(\rho_{\mathrm{Gibbs}})=1.0000$); this is a stationary-state property only.
+Because detailed balance renders the Petz recovery map for the Gibbs reference state identical to $\mathbf{A}(t)$ on populations with identical coherence-damping magnitudes, Eq.~\eqref{eq:s_choi_ppt} applies equally to the Petz reverse channel. Solving Eq.~\eqref{eq:s_choi_ppt} via Brent's root-finding method (\texttt{scipy.optimize.brentq}, $\texttt{xtol}=10^{-16}$, $\texttt{rtol}=10^{-14}$) across all eight system--isotope combinations confirms that the minimum partial-transpose eigenvalue is strictly negative at $t_{1/3}$ ($-0.1102$ to $-0.1111$) and at $1.0\,\mathrm{ps}$ ($-1.27\times 10^{-8}$ to $-1.51\times 10^{-5}$), crossing zero at the exact Choi PPT lower bound $t_{\mathrm{PPT}} = 1.2496$--$2.4859\,\mathrm{ps}$ (Supplementary Table~\ref{tab:s1_gksl}). Under the computational-basis stabilizer convention, the stationary Gibbs state $\rho_{\mathrm{Gibbs}}$ is a diagonal convex mixture ($\RoM(\rho_{\mathrm{Gibbs}})=1.0000$); this is strictly a stationary-state property.
 
-Asymmetric Eckart transmission $T_{\mathrm{Eck}}(E)$ is evaluated over 40{,}000 quadrature nodes from $E_{\min} = \max(0, V_{1}-V_{2}) + 10^{-6}\,\mathrm{eV}$ to $E_{\max} = V_{1} + 30\,k_{\mathrm{B}}T$. In the symmetric high-barrier limit ($V_{1} = V_{2} = 2.0\,\mathrm{eV}$, $\nu_{\mathrm{imag}} = 500\,\mathrm{cm}^{-1}$, $u = h\nu_{\mathrm{imag}}/(k_{\mathrm{B}}T) = 2.3195$), this quadrature yields $\kappa_{\mathrm{Eck}} = 1.267243$ versus the exact parabolic Wigner--Bell limit $(u/2)/\sin(u/2) = 1.265127$ ($0.17\%$ finite-barrier agreement). For $\POLB$ $\mathrm{G{\cdot}T}$, the one-dimensional TST-Eckart forward rate ($1.7911\times 10^{6}\,\mathrm{s}^{-1}$) neglects heavy-atom active-site gating; the GKSL generator therefore anchors the total exchange rate to empirical duplex $\mathrm{G{\cdot}T}$ NMR $R_{1\rho}$ relaxation dispersion ($k_{\mathrm{ex}} = 3{,}000\,\mathrm{s}^{-1}$ in $\mathrm{H_{2}O}$~\citep{kimsey2018nature,rangadurai2020jbnmr}), yielding $k_{\mathrm{f}} = 2.2483\,\mathrm{s}^{-1}$ ($0.6369\,\mathrm{s}^{-1}$ in $\mathrm{D_{2}O}$), $1/k_{10} = 0.33358\,\mathrm{ms}$, and mean first sojourn including anionic exit $\tau_{\mathrm{sojourn}} = 0.32497\,\mathrm{ms}$ in $\mathrm{H_{2}O}$ ($1.12501\,\mathrm{ms}$ in $\mathrm{D_{2}O}$).
+Asymmetric Eckart transmission $T_{\mathrm{Eck}}(E)$ is evaluated over 40{,}000 quadrature nodes from $E_{\min} = \max(0, V_{1}-V_{2}) + 10^{-6}\,\mathrm{eV}$ to $E_{\max} = V_{1} + 30\,k_{\mathrm{B}}T$. In the symmetric high-barrier limit ($V_{1} = V_{2} = 2.0\,\mathrm{eV}$, $\nu_{\mathrm{imag}} = 500\,\mathrm{cm}^{-1}$, $u = h\nu_{\mathrm{imag}}/(k_{\mathrm{B}}T) = 2.3195$), this quadrature yields $\kappa_{\mathrm{Eck}} = 1.267243$ versus the exact parabolic Wigner--Bell limit $(u/2)/\sin(u/2) = 1.265127$ ($0.17\%$ finite-barrier agreement). For $\POLB$ $\mathrm{G{\cdot}T}$, the one-dimensional TST-Eckart forward rate ($1.7911\times 10^{6}\,\mathrm{s}^{-1}$) neglects heavy-atom active-site gating; the GKSL generator anchors the total exchange rate to empirical duplex DNA $\mathrm{G{\cdot}T}$ NMR $R_{1\rho}$ relaxation dispersion ($k_{\mathrm{ex}} = 3{,}000\,\mathrm{s}^{-1}$ in $\mathrm{H_{2}O}$~\citep{kimsey2018nature,rangadurai2020jbnmr}), yielding $k_{\mathrm{f}} = 2.2483\,\mathrm{s}^{-1}$ ($0.6369\,\mathrm{s}^{-1}$ in $\mathrm{D_{2}O}$), $1/k_{10} = 0.33358\,\mathrm{ms}$, and mean first sojourn including anionic exit $\tau_{\mathrm{sojourn}} = 0.32497\,\mathrm{ms}$ in $\mathrm{H_{2}O}$ ($1.12501\,\mathrm{ms}$ in $\mathrm{D_{2}O}$). Transferability of duplex NMR exchange rates to the $\POLB$ active site remains an unmeasured assumption.
 
-\subsection*{S.2 Absorbing-Chain $\POLB$ Kinetics, Viscosity Controls, and Circadian Decomposition}
-Allowing arbitrary repeated transitions between wobble ($W$) and tautomer ($T$) complexes inside the $\POLB$ active site yields the exact absorbing-chain solution (Main Text Eq.~(2)):
+\subsection*{S.2 Absorbing-Chain $\POLB$ Kinetics, Completed-Repair Renewal, and Viscosity Controls}
+Allowing arbitrary repeated transitions between wobble ($W$) and tautomer ($T$) complexes inside the $\POLB$ active site yields the exact absorbing-chain misincorporation probabilities \emph{per fresh dNTP encounter} (Main Text Eq.~(2)):
 \begin{equation}
-  D = (o + w)(r + c) + fc, \qquad \varepsilon_{\mathrm{taut}} = \frac{qfc}{D}, \qquad \varepsilon_{\mathrm{wob}} = \frac{qw(r+c)}{D},
+  D = (o + w)(r + c) + fc, \qquad e_{\mathrm{taut}} = \frac{qfc}{D}, \qquad e_{\mathrm{wob}} = \frac{qw(r+c)}{D}, \qquad e = e_{\mathrm{taut}} + e_{\mathrm{wob}},
   \label{eq:s_ctmc}
 \end{equation}
-where $o = k_{\mathrm{off,mis}}$, $w = k_{\mathrm{cap,W}}$, $f = k_{\mathrm{f}}$, $r = k_{\mathrm{r}}$, $c = k_{\mathrm{cap,WC}}$, and $q = 0.75$ is the non-cognate dNTP encounter probability (assuming rejected wrong-dNTP encounters recycle to a fresh encounter prior to completion). Compared with Eq.~\eqref{eq:s_ctmc}, a single-pass approximation counting only the first visit to $T$ underestimates $\varepsilon_{\mathrm{taut}}$ by $2.189\%$, $0.255\%$, and $0.0375\%$ across the pre-equilibrium, intermediate-lock, and kinetic-lock regimes (Supplementary Table~\ref{tab:s2_polb}).
+where $o = k_{\mathrm{off,mis}}$, $w = k_{\mathrm{cap,W}}$, $f = k_{\mathrm{f}}$, $r = k_{\mathrm{r}}$, $c = k_{\mathrm{cap,WC}}$, and $q \in \{0.25, 0.75\}$ is the non-cognate dNTP encounter probability. Compared with Eq.~\eqref{eq:s_ctmc}, a single-pass approximation counting only the first visit to $T$ underestimates $e_{\mathrm{taut}}$ by $2.189\%$, $0.255\%$, and $0.0375\%$ across the pre-equilibrium, intermediate-lock, and kinetic-lock regimes (Supplementary Table~\ref{tab:s2_polb}A). When rejected encounters recycle independently before gap completion and a cognate dNTP is accepted with conditional probability $s$, the final probability \emph{per completed repair} satisfies the renewal relation $P_{\mathrm{renewal}} = e + [1 - e - (1 - q)s]P_{\mathrm{renewal}}$, yielding $P_{\mathrm{renewal}} = e / [e + (1 - q)s]$ (Main Text Eq.~(3); audited across all 12 $(q, s)$ combinations in Supplementary Table~\ref{tab:s2_polb}C and Supplementary Data~3).
 
-To separate authentic proton-transfer KIEs from the $1.23\times$ higher bulk viscosity of $\mathrm{D_{2}O}$ relative to $\mathrm{H_{2}O}$ at $310.15\,\mathrm{K}$, I evaluated Kramers-like viscosity scaling $o(\eta) = o(\eta_{\mathrm{D_{2}O}}/\eta_{\mathrm{H_{2}O}})^{-\alpha}$ (and optionally $c(\eta) = c(\eta_{\mathrm{D_{2}O}}/\eta_{\mathrm{H_{2}O}})^{-\alpha}$) for $\alpha \in \{0, 0.25, 0.50, 1.00\}$ (Supplementary Data~4). Normalizing raw $\mathrm{D_{2}O}$ assays against an iso-viscous $\mathrm{H_{2}O}$ viscogen control (matched to $\eta_{\mathrm{D_{2}O}}/\eta_{\mathrm{H_{2}O}} = 1.23$) eliminates the apparent viscosity depression ($1.022\times$--$1.068\times$ raw at $\alpha=0.50$ under intermediate lock) and recovers the true KIE ($1.118\times$--$1.134\times$ intermediate lock; $1.551\times$--$1.630\times$ kinetic lock). Annual fixation combines short-patch ($1 - f_{\mathrm{LP}} = 0.85$) and long-patch ($f_{\mathrm{LP}} = 0.15$, $L_{\mathrm{LP}} = 4.0\,\mathrm{nt}$) BER with long-patch effective weights $1.45$ (tautomer) and $2.05$ (wobble, applying the $2\times$ gap-extension multiplier exclusively to wobble chemistry) and exact conditional nick fixation $P_{\mathrm{seal}} = r_{\mathrm{le}}/(1+r_{\mathrm{le}})$, $P_{\mathrm{fix}} = 0.5\,P_{\mathrm{seal}} + (1 - P_{\mathrm{seal}})\,\delta_{\mathrm{edit}}$ ($\delta_{\mathrm{edit}} = 5.0\times 10^{-4}$).
+To separate authentic proton-transfer KIEs from the $1.23\times$ higher bulk viscosity of $\mathrm{D_{2}O}$ relative to $\mathrm{H_{2}O}$ at $310.15\,\mathrm{K}$, I evaluated Kramers-like viscosity scaling $o(\eta) = o(\eta_{\mathrm{D_{2}O}}/\eta_{\mathrm{H_{2}O}})^{-\alpha}$ (and optionally $c(\eta) = c(\eta_{\mathrm{D_{2}O}}/\eta_{\mathrm{H_{2}O}})^{-\alpha}$) for $\alpha \in \{0, 0.25, 0.50, 1.00\}$ (Supplementary Data~5). Normalizing raw $\mathrm{D_{2}O}$ assays against an iso-viscous $\mathrm{H_{2}O}$ viscogen control ($\eta_{\mathrm{D_{2}O}}/\eta_{\mathrm{H_{2}O}} = 1.23$) eliminates the apparent viscosity depression ($1.022\times$--$1.068\times$ raw at $\alpha=0.50$ and $0.922\times$--$1.007\times$ at $\alpha=1.00$ under intermediate lock) and recovers the true KIE across consistent $\alpha$ ranges: $1.103\times$--$1.134\times$ (intermediate lock) and $1.551\times$--$1.630\times$ (kinetic lock) for $\alpha \le 1.00$ ($1.118\times$--$1.134\times$ and $1.590\times$--$1.630\times$ for $\alpha \le 0.50$). Along the continuous phase curve (Supplementary Data~4), $k_{\mathrm{off,mis}}$ varies smoothly across the log-spaced grid (at $c/r = 1.048$, $k_{\mathrm{off,mis}} = 1{,}021.1\,\mathrm{s}^{-1}$ gives $\KIE_{\mathrm{tot}} = 2.006\times$, whereas the discrete kinetic-lock marker uses $k_{\mathrm{off,mis}} = 3{,}000\,\mathrm{s}^{-1}$ at $c/r = 1.00$ giving $1.630\times$). Annual scenario fixation combines short-patch ($1 - f_{\mathrm{LP}} = 0.85$) and long-patch ($f_{\mathrm{LP}} = 0.15$, $L_{\mathrm{LP}} = 4.0\,\mathrm{nt}$) BER with long-patch effective weights $1.45$ (tautomer) and $2.05$ (wobble) and exact conditional nick fixation $P_{\mathrm{seal}} = r_{\mathrm{le}}/(1+r_{\mathrm{le}})$, $P_{\mathrm{fix}} = 0.5\,P_{\mathrm{seal}} + (1 - P_{\mathrm{seal}})\,\delta_{\mathrm{edit}}$ ($\delta_{\mathrm{edit}} = 5.0\times 10^{-4}$).
 
 \subsection*{S.3 12D $^{14}\mathrm{N}$ CISS--Haberkorn--GKSL Across Orbital Fields and 3D Isotropic Averaging}
-In the exact 12-dimensional ($2\times 2\times 3$) $^{14}\mathrm{N}$ ($I=1$) CISS--Haberkorn--GKSL master equation (Main Text Eq.~(3); $\chi = 60^{\circ}$, $\tau_{\mathrm{rel}} = 2.0\,\mu\mathrm{s}$, $k_{\mathrm{b}} = 50\,\mu\mathrm{s}^{-1}$, $k_{\mathrm{f}} = 0.5\,\mu\mathrm{s}^{-1}$~\citep{fay2021jpcl,luo2021njp,fay2023jcp}), the initial state is $\rho(0) = \ket{\psi(+\chi)}\bra{\psi(+\chi)}\otimes I_{N}/3$ and the chiral recombination projector is $P_{\mathrm{rec}}(-\chi) = \ket{\psi(-\chi)}\bra{\psi(-\chi)}\otimes I_{N}$ (with standard pure-singlet $P_{\mathrm{S}} = \ket{S}\bra{S}\otimes I_{N}$ evaluated as an explicit sensitivity control). Solving the $144\times 144$ sparse Liouvillian at fixed orientation $\theta_{\mathrm{opt}} = 75.0^{\circ}$ across the orbital field envelope gives:
+In the exact 12-dimensional ($2\times 2\times 3$) $^{14}\mathrm{N}$ ($I=1$) CISS--Haberkorn--GKSL master equation (Main Text Eq.~(4); $\chi = 60^{\circ}$, $\tau_{\mathrm{rel}} = 2.0\,\mu\mathrm{s}$, $k_{\mathrm{b}} = 50\,\mu\mathrm{s}^{-1}$, $k_{\mathrm{f}} = 0.5\,\mu\mathrm{s}^{-1}$~\citep{fay2021jpcl,luo2021njp,fay2023jcp}), the initial state is $\rho(0) = \ket{\psi(+\chi)}\bra{\psi(+\chi)}\otimes I_{N}/3$ and the chiral recombination projector is $P_{\mathrm{rec}}(-\chi) = \ket{\psi(-\chi)}\bra{\psi(-\chi)}\otimes I_{N}$ (with standard pure-singlet $P_{\mathrm{S}} = \ket{S}\bra{S}\otimes I_{N}$ evaluated as an explicit sensitivity control). Solving the $144\times 144$ sparse Liouvillian at fixed orientation $\theta_{\mathrm{opt}} = 75.0^{\circ}$ yields calculated reaction escape yields:
 \begin{itemize}
   \item $B_{0} = 0.5\,\mu\mathrm{T}$ (HMF): $\Phi_{\mathrm{f}} = 0.151031$, ratio $m_{\mathrm{CISS}} = 1.00000\times$;
   \item $B_{0} = 30.0\,\mu\mathrm{T}$ (LEO trough): $\Phi_{\mathrm{f}} = 0.173511$, ratio $m_{\mathrm{CISS}} = 1.14884\times$;
-  \item $B_{0} = 40.0\,\mu\mathrm{T}$ (ISS LEO mean, used directly in v2.0.0 \texttt{S7a}/\texttt{S7d}): $\Phi_{\mathrm{f}} = 0.181930$, ratio $m_{\mathrm{CISS}} = 1.20459\times$ ($-3.090$ pp vs.\ HMF; excess above unity $21.8\%$ smaller than at $50\,\mu\mathrm{T}$);
+  \item $B_{0} = 40.0\,\mu\mathrm{T}$ (ISS LEO mean, used in \texttt{S7a}/\texttt{S7d}): $\Phi_{\mathrm{f}} = 0.181930$, ratio $m_{\mathrm{CISS}} = 1.20459\times$ ($-3.090$ pp vs.\ HMF; excess above unity $21.8\%$ smaller than at $50\,\mu\mathrm{T}$);
   \item $B_{0} = 50.0\,\mu\mathrm{T}$ (Earth reference): $\Phi_{\mathrm{f}} = 0.190562$, ratio $m_{\mathrm{CISS}} = 1.26174\times$ ($-6.818$ pp on polarity flip; $8.057477\%$ 13-angle / $8.082393\%$ local-$75^{\circ}$ recombination contrast).
 \end{itemize}
-Integrating over the full unit sphere using $12\times 24$ Gauss--Legendre--azimuthal quadrature over $(\cos\theta, \phi)$ proves exact parity cancellation of signed polarity reversal ($\Phi_{\mathrm{f}}(+50\,\mu\mathrm{T}) = \Phi_{\mathrm{f}}(-50\,\mu\mathrm{T}) = 0.151032$, $|\Delta\Phi_{\mathrm{f}}| = 2.78\times 10^{-15}$ pp) and $114$-fold attenuation of the hypomagnetic shift ($\Phi_{\mathrm{f}}(50\to 0.5\,\mu\mathrm{T}) = 0.151032 \to 0.150686$, $\Delta\Phi_{\mathrm{f}} = -0.03460$ pp; Supplementary Table~\ref{tab:s3_ciss}).
+Integrating over the full unit sphere using $12\times 24$ Gauss--Legendre--azimuthal quadrature over $(\cos\theta, \phi)$ proves exact parity cancellation of signed polarity reversal ($\Phi_{\mathrm{f}}(+50\,\mu\mathrm{T}) = \Phi_{\mathrm{f}}(-50\,\mu\mathrm{T}) = 0.151032$, $\Delta\Phi_{\mathrm{f}} = -2.78\times 10^{-15}$ pp), $114$-fold attenuation of the hypomagnetic shift ($\Delta\Phi_{\mathrm{f}} = -0.03460$ pp), and $+3.494\times 10^{-5}$ pp for isotropic $+50\,\mathrm{nT}$ quiet $S_{q}$ ripples ($3.12\times 10^{13}$ events/arm; Supplementary Table~\ref{tab:s3_ciss}). Four exact-zero null rows store explicit \texttt{"inf"} strings in the Excel workbook rather than blank cells.
 
-\subsection*{S.4 Strand-Symmetric Eigenbasis KMS Davies--GKSL DNA Circuits and Absorbed-Dose Coupling}
-To eliminate both strand-orientation asymmetry and infinite-temperature Haken--Strobl flattening, Module~5, Module~6, and the human \textit{CRY1} pipeline implement two exact upgrades:
+\subsection*{S.4 Synchronized Glauber Eigenbasis KMS Davies--GKSL DNA Circuits and Absorbed-Dose Coupling}
+To eliminate both strand-orientation asymmetry and the \texttt{v2.0.0} transition-law discrepancy, Module~5, Module~6, and the human \textit{CRY1} pipeline strictly implement two synchronized rules:
 \begin{enumerate}
-  \item \textbf{Strand-symmetric G4 sequence-motif mask:} Canonical G-quadruplex motifs ($(\mathrm{G}_{\ge 3}\mathrm{N}_{1\text{--}7})_{3}\mathrm{G}_{\ge 3}$) are scanned in the $5'\to 3'$ direction on the forward strand and independently in the $5'\to 3'$ direction on the reverse-complement strand, remapping reverse-strand matches back to forward coordinates and taking their union. This guarantees exact reverse-complement symmetry (maximum reverse-complement discrepancy $\le 3.20\times 10^{-14}$ across all human loci and $\le 3.55\times 10^{-15}$ across all six \textit{CRY1} loci).
-  \item \textbf{Exact eigenbasis KMS Davies--GKSL Laplace transport:} Diagonalizing the $L\times L$ tight-binding purine-carrier Hamiltonian $H = \sum_{n=1}^{L} E_{n}\ket{\psi_{n}}\bra{\psi_{n}}$ (Voityuk site energies and electronic couplings~\citep{voityuk2008jcp,hawke2010epje}) defines thermally detailed-balanced eigenbasis jump rates
+  \item \textbf{Strand-symmetric G4 sequence-motif mask:} Canonical G-quadruplex motifs ($(\mathrm{G}_{\ge 3}\mathrm{N}_{1\text{--}7})_{3}\mathrm{G}_{\ge 3}$) are scanned in the $5'\to 3'$ direction on the forward strand and independently in the $5'\to 3'$ direction on the reverse-complement strand, remapping reverse-strand matches back to forward coordinates and taking their union (reverse-complement symmetry error $\le 3.64\times 10^{-15}$ in Module~5 and $\le 1.05\times 10^{-15}$ in \textit{CRY1}).
+  \item \textbf{Synchronized Glauber eigenbasis KMS Davies--GKSL Laplace transport:} Diagonalizing the $L\times L$ tight-binding purine-carrier Hamiltonian $H = \sum_{n=1}^{L} E_{n}\ket{\psi_{n}}\bra{\psi_{n}}$ (Voityuk site energies and electronic couplings~\citep{voityuk2008jcp,hawke2010epje}) defines thermally detailed-balanced Glauber eigenbasis jump rates
   \begin{equation}
-    \gamma_{n\leftarrow m} = \frac{\gamma_{\mathrm{bath}}\,S_{nm}}{1 + \exp[\beta(E_{n}-E_{m})]}, \qquad S_{nm} = \sum_{i=1}^{L} |\psi_{n}(i)|^{2}|\psi_{m}(i)|^{2},
+    W(n\leftarrow m) = \frac{\gamma_{\mathrm{bath}}\,S_{nm}}{1 + \exp[\beta(E_{n}-E_{m})]}, \qquad S_{nm} = \sum_{i=1}^{L} |\psi_{n}(i)|^{2}|\psi_{m}(i)|^{2},
     \label{eq:s_kms_dna}
   \end{equation}
-  with $\gamma_{\mathrm{bath}} = 1.0\times 10^{11}\,\mathrm{s}^{-1}$, $\beta = 37.4158\,\mathrm{eV}^{-1}$ ($310.15\,\mathrm{K}$), and eigenstate trapping rates $\Gamma_{\mathrm{trap},n} = \sum_{i} k_{\mathrm{trap},i}|\psi_{n}(i)|^{2}$. Solving the exact $L\times L$ eigenbasis rate matrix in Laplace space $\mathbf{M}\bm{r} = \bm{p}_{\mathrm{eig}}(0)$ (no band truncation; probability-sum error $\le 4.55\times 10^{-14}$ in Module~5 and $\le 1.85\times 10^{-13}$ in \textit{CRY1}) gives site trapping probabilities $P_{\mathrm{trap}}(i) = k_{\mathrm{trap},i}\sum_{n} r_{n}|\psi_{n}(i)|^{2}$.
+  with $\gamma_{\mathrm{bath}} = 1.0\times 10^{11}\,\mathrm{s}^{-1}$, $\beta = 37.4158\,\mathrm{eV}^{-1}$ ($310.15\,\mathrm{K}$), and eigenstate trapping rates $\Gamma_{\mathrm{trap},n} = \sum_{i} k_{\mathrm{trap},i}|\psi_{n}(i)|^{2}$. Solving the exact $L\times L$ eigenbasis rate matrix in Laplace space $\mathbf{M}\bm{r} = \bm{p}_{\mathrm{eig}}(0)$ (no band truncation; probability-sum error $\le 4.00\times 10^{-14}$ in Module~5 and $\le 6.39\times 10^{-14}$ in \textit{CRY1}) gives site trapping probabilities $P_{\mathrm{trap}}(i) = k_{\mathrm{trap},i}\sum_{n} r_{n}|\psi_{n}(i)|^{2}$. Because Eq.~\eqref{eq:s_kms_dna} propagates diagonal eigenstate populations as a classical Markov chain, these scores cannot establish quantum coherence in living DNA. Module~6 additionally evaluates \texttt{Davies\_Metropolis} ($W(n\leftarrow m) = \gamma_{\mathrm{bath}}S_{nm}\exp[-\max(0,\beta(E_{n}-E_{m}))]$), \texttt{Davies\_NoBath} ($\gamma_{\mathrm{bath}}=0$), and \texttt{FullH\_Gibbs} ($\propto k_{\mathrm{trap},i}\sum_{n}\mathrm{e}^{-\beta E_{n}}|\psi_{n}(i)|^{2}$) head-to-head.
 \end{enumerate}
-Local non-oxidative $\POLB$ weights are normalized to $42\%$ human GC ($w_{\mathrm{GC}} = 1.865672$, $w_{\mathrm{AT}} = 0.373134$, genome mean $= 1.000000$), and Tier~3 radiation rates are derived directly from absorbed dose $D_{\mathrm{tot}}$ ($\mathrm{mGy}\,\mathrm{yr}^{-1}$) via $r_{\mathrm{rad,sSNV}} = 0.020\,D_{\mathrm{tot}}\,Q_{\mathrm{mut}}$ (with separate $\mathrm{ID8}$ indel track $r_{\mathrm{rad,ID8}} = 0.002\,D_{\mathrm{tot}}\,Q_{\mathrm{mut}}$).
+Local non-oxidative $\POLB$ weights are normalized to $42\%$ human GC ($w_{\mathrm{GC}} = 1.865672$, $w_{\mathrm{AT}} = 0.373134$, genome mean $= 1.000000$), and Tier~3 scenario radiation rates are derived from absorbed dose $D_{\mathrm{tot}}$ ($\mathrm{mGy}\,\mathrm{yr}^{-1}$) via $r_{\mathrm{rad,sSNV}} = 0.020\,D_{\mathrm{tot}}\,Q_{\mathrm{mut}}$ (separate $\mathrm{ID8}$ indel track $r_{\mathrm{rad,ID8}} = 0.002\,D_{\mathrm{tot}}\,Q_{\mathrm{mut}}$).
 
-\subsection*{S.5 Independent Human \texttt{GSE272366} 8-oxoG-seq Eight-Model Benchmark Protocol}
-All three biological replicates of single-nucleotide Click-code-seq in human HAP1 cells on GRCh38 chromosome~22 ($\mathrm{GSE272366}$, \nolinkurl{GSM8399532}--\nolinkurl{GSM8399534}~\citep{takhaveev2026natchembio}; $525{,}796$ unique ref-G/C oxidation calls) are archived offline as SHA-256-verified \nolinkurl{inputs/gse272366_chr22_benchmark.npz}. For each reproducible oxidation site ($3/3$ replicates: $n=1{,}388$; $\ge 2/3$ replicates: $n=20{,}096$ genome-wide context audit, $n=2{,}951$ exact-matched subset), up to five unhit reference-G/C controls are drawn within the exact same $5\,\mathrm{kb}$ genomic bin matching (i) exact central 3-mer, (ii) exact central 3-mer plus exact $41\,\mathrm{bp}$ window GC count, or (iii) exact central 5-mer. All eight frozen models (\texttt{Davies\_GKSL}, \texttt{Davies\_UnifK}, \texttt{ClassHop\_NN}, \texttt{ClassHop\_SE}, \texttt{Boltzmann\_Eq}, \texttt{RateNorm}, \texttt{Flank\_NoGG}, and \texttt{Legacy\_HakenStrobl\_v1}) score each centered $41\,\mathrm{bp}$ window zero-refit, and matched concordance $C$ and paired $\Delta C = C(\texttt{Davies\_GKSL}) - C(\text{model})$ are evaluated via $10{,}000$-draw case-cluster bootstraps and two-sided Wilcoxon signed-rank tests.
+\subsection*{S.5 Multi-Chromosome \texttt{GSE272366} Preprocessing Pipeline, Derived-Archive Inventory, and 12-Model Protocol}
+The deterministic preprocessor \nolinkurl{scripts/build_gse272366_benchmark.py} parses the raw Click-code-seq BED files for human HAP1 biological replicates \nolinkurl{GSM8399532} (R1), \nolinkurl{GSM8399533} (R2), and \nolinkurl{GSM8399534} (R3)~\citep{takhaveev2026natchembio} against GRCh38 FASTA chromosomes \texttt{chr22} ($50{,}818{,}468\,\mathrm{bp}$), \texttt{chr21} ($46{,}709{,}983\,\mathrm{bp}$), and \texttt{chr20} ($64{,}444{,}167\,\mathrm{bp}$), filtering strictly on $\mathrm{MAPQ}\ge 30$ and verifying zero non-G calls and zero reference mismatches:
+\begin{itemize}
+  \item \textbf{Discovery \texttt{chr22} (\nolinkurl{inputs/gse272366_chr22_benchmark.npz}, 66 derived arrays + JSON metadata):} Raw BED rows R1 $320{,}896$, R2 $318{,}742$, R3 $312{,}591$; accepted $\mathrm{MAPQ}\ge 30$ rows R1 $237{,}060$, R2 $241{,}236$, R3 $233{,}085$; $525{,}796$ unique ref-G calls ($505{,}694$ single-rep, $18{,}711$ double-rep, $1{,}391$ triple-rep; $20{,}096$ valid $41\,\mathrm{bp}$ $\ge 2/3$ sites, $1{,}388$ valid $3/3$ sites; $269{,}517$ symmetric G4 bases). Archive stores \texttt{metadata\_json} plus 13 typed arrays per cohort (\texttt{*\_cases}, \texttt{*\_ctrls}, \texttt{*\_off}, \texttt{*\_pos}, \texttt{*\_strand}, \texttt{*\_ctrl\_pos}, \texttt{*\_ctrl\_strand}, \texttt{*\_reads\_r1..r3}, \texttt{*\_is\_gt\_repeat}, \texttt{*\_is\_low\_complexity}, \texttt{*\_is\_g4}) across 5 cohorts (\texttt{t3} $1{,}388/6{,}940$, \texttt{t3gc} $1{,}375/6{,}652$, \texttt{d3gc} $2{,}943/8{,}612$, \texttt{t5} $1{,}387/6{,}824$, \texttt{t3gcgt} $885/2{,}493$).
+  \item \textbf{Frozen Unseen \texttt{chr21} \& \texttt{chr20} (\nolinkurl{inputs/gse272366_chr21_chr20_unseen_benchmark.npz}, 131 derived arrays + JSON metadata):}
+  \begin{itemize}
+    \item \texttt{chr21}: Raw rows R1 $384{,}344$, R2 $357{,}622$, R3 $367{,}797$; $\mathrm{MAPQ}\ge 30$ R1 $176{,}585$, R2 $183{,}549$, R3 $179{,}849$; $400{,}526$ unique ref-G calls ($384{,}702$ single, $14{,}540$ double, $1{,}284$ triple; $15{,}801$ valid $\ge 2/3$, $1{,}278$ valid $3/3$; $139{,}080$ G4 bases; cohorts \texttt{t3} $1{,}278/6{,}390$, \texttt{t3gc} $1{,}268/6{,}152$, \texttt{d3gc} $2{,}956/8{,}620$, \texttt{t5} $1{,}272/6{,}287$, \texttt{t3gcgt} $851/2{,}426$).
+    \item \texttt{chr20}: Raw rows R1 $493{,}944$, R2 $482{,}645$, R3 $479{,}005$; $\mathrm{MAPQ}\ge 30$ R1 $355{,}949$, R2 $369{,}859$, R3 $356{,}842$; $812{,}567$ unique ref-G calls ($785{,}952$ single, $25{,}538$ double, $1{,}077$ triple; $26{,}612$ valid $\ge 2/3$, $1{,}077$ valid $3/3$; $295{,}581$ G4 bases; cohorts \texttt{t3} $1{,}077/5{,}385$, \texttt{t3gc} $1{,}068/5{,}127$, \texttt{d3gc} $2{,}953/8{,}673$, \texttt{t5} $1{,}069/5{,}229$, \texttt{t3gcgt} $626/1{,}557$).
+  \end{itemize}
+\end{itemize}
+All $3/3$ cohorts use \texttt{max\_controls\_per\_case = 5} drawn uniformly from unhit reference-G/C sites inside the exact same $5\,\mathrm{kb}$ bin; the broad $\ge 2/3$ cohort (\texttt{d3gc}) draws a deterministic uniform random sample of $3{,}000$ candidate sites from all valid $\ge 2/3$ sites (\texttt{SEED = 20261225}, \texttt{max\_controls\_per\_case = 3}, dropping $57$/$44$/$47$ sites with no same-$5\,\mathrm{kb}$ match and overlapping $185$/$226$/$118$ $3/3$ cases versus hypergeometric expectations $207.2$/$242.6$/$121.4$). Twelve frozen models are scored with tie tolerance ($\texttt{atol}=10^{-14}$, $\texttt{rtol}=10^{-12}$), $5\,\mathrm{kb}$ block bootstrapping ($10{,}000$ draws, seed \texttt{20261246}), equal-$5\,\mathrm{kb}$-region weighting, 6 repeat/density strata (\texttt{All}, \texttt{GT\_Repeat}, \texttt{Low\_Complexity}, \texttt{Non\_Repetitive}, \texttt{Singleton\_5kb}, \texttt{Singleton\_NonRep}), Green's-function mean source-to-trap migration distance, and overlap-free ($\pm 40\,\mathrm{bp}$ and exact-string excluded) $1\,\mathrm{Mb}$ block 5-fold CV / frozen transfer positional logistic models.
 
 \clearpage
 \section{Certified Tier 1 and Tier 2 Audit Tables}
 \label{sec:supp_s1}
 
-Supplementary Tables~\ref{tab:s1_gksl}, \ref{tab:s2_polb}, and \ref{tab:s3_ciss} provide the complete v2.0.0 Davies--GKSL and Choi PPT audit, absorbing-chain $\POLB$ microtiming and neuronal rate-budget sensitivity table, and 12-scenario $^{14}\mathrm{N}$ CISS--Haberkorn--GKSL audit (including pure-singlet $P_{\mathrm{S}}$ and 3D isotropic orientation averages).
+Supplementary Tables~\ref{tab:s1_gksl}, \ref{tab:s2_polb}, and \ref{tab:s3_ciss} provide the complete \texttt{v3.0.0} Davies--GKSL and Choi PPT audit, absorbing-chain $\POLB$ microtiming, viscosity recovery, per-encounter vs.\ completed-repair renewal sensitivity, and 13-scenario $^{14}\mathrm{N}$ CISS--Haberkorn--GKSL audit.
 
 \begin{table}[h!]
 \centering
-\caption{\textbf{Certified Davies--GKSL equilibration, coherence $1/3$-decay scale ($t_{1/3}$), exact Choi PPT lower bound ($t_{\mathrm{PPT}}$), and asymmetric Eckart tunneling plus harmonic ZPE kinetic isotope effects at $T = 310.15\,\mathrm{K}$.} Source: Supplementary Data~1 (\nolinkurl{data/m1_oqs_gksl_audit.csv}). At $t_{1/3}$, $\lambda_{\min}(J(\Phi_{t_{1/3}})^{\top_{B}}/3) \in [-0.1111, -0.1102]$ across all eight rows, proving $t_{1/3}$ is not entanglement-breaking.}
+\caption{\textbf{Certified Davies--GKSL equilibration, coherence $1/3$-decay scale ($t_{1/3}$), exact Choi PPT lower bound ($t_{\mathrm{PPT}}$, Brent's method), and asymmetric Eckart tunneling plus harmonic ZPE kinetic isotope effects at $T = 310.15\,\mathrm{K}$.} Source: Supplementary Data~1 (\nolinkurl{data/m1_oqs_gksl_audit.csv}). At $t_{1/3}$, $\lambda_{\min}(J(\Phi_{t_{1/3}})^{\top_{B}}/3) \in [-0.1111, -0.1102]$ across all eight rows.}
 \label{tab:s1_gksl}
 \scriptsize
 \setlength{\tabcolsep}{3.2pt}
@@ -146,30 +155,42 @@ $\POLB$ stabilized $\mathrm{G{\cdot}T}$ (D) & 0.142 & 186.21 & $4.84{\times}10^{
 
 \begin{table}[h!]
 \centering
-\caption{\textbf{Absorbing-chain $\POLB$ active-site microtiming regimes, single-pass error, viscosity controls, and nested post-mitotic neuronal rate-budget sensitivity.} Sources: Supplementary Data~2, 4, and 5 (\nolinkurl{data/m2_polb_active_site_regimes.csv}, \nolinkurl{data/m2_viscosity_solvent_control.csv}, \nolinkurl{data/m2_polb_microtiming_phase_grid.csv}).}
+\caption{\textbf{Absorbing-chain $\POLB$ microtiming regimes, viscosity controls ($\alpha \le 1.00$), per-encounter phase sensitivity, and encounter-versus-completed-repair renewal audit.} Sources: Supplementary Data~2, 3, 5, and 6.}
 \label{tab:s2_polb}
 \scriptsize
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{2.6pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccccccc@{}}
 \toprule
-\multicolumn{9}{@{}l}{\textbf{Panel A: Absorbing-Chain $\POLB$ Regimes ($k_{\mathrm{r}} = 3{,}000\,\mathrm{s}^{-1}$ in $\mathrm{H_{2}O}$, $q=0.75$) and $\mathrm{D_{2}O}$ Viscosity Recovery ($\alpha=0.50$)}} \\
+\multicolumn{9}{@{}l}{\textbf{Panel A: Absorbing-Chain $\POLB$ Regimes ($k_{\mathrm{r}} = 3{,}000\,\mathrm{s}^{-1}$ in $\mathrm{H_{2}O}$, $q=0.75$) and $\mathrm{D_{2}O}$ Viscosity Recovery ($\alpha \in [0, 1.00]$)}} \\
 \midrule
-Regime & $k_{\mathrm{off,mis}}$ & $k_{\mathrm{cap,WC}}$ & $\varepsilon_{\mathrm{tot}}(\mathrm{H_{2}O})$ & 1-Pass Err & Taut.\ Share & $\KIE_{\mathrm{tot}}^{\mathrm{kin}}$ & Raw Visc & Visc-Corr \\
- & ($\mathrm{s}^{-1}$) & ($\mathrm{s}^{-1}$) & ($\times 10^{-4}$) & (\% under.) & (\%) & (dim.) & ($\alpha{=}0.50$) & ($\alpha{=}0.50$) \\
+Regime & $k_{\mathrm{off,mis}}$ & $k_{\mathrm{cap,WC}}$ & $e_{\mathrm{tot}}(\mathrm{H_{2}O})$ & 1-Pass Err & Taut.\ Share & $\KIE_{\mathrm{tot}}^{\mathrm{kin}}$ & Raw Visc & Visc-Corr \\
+ & ($\mathrm{s}^{-1}$) & ($\mathrm{s}^{-1}$) & ($\times 10^{-4}$) & (\% under.) & (\%) & (dim.) & ($\alpha{=}0.50 / 1.00$) & ($\alpha \le 1.00$) \\
 \midrule
-Pre-equilibrium ($c/r{=}0.005$) & 100 & 15 & 1.889 & 2.189 & 44.43 & 1.006 & 0.907--0.947 & 1.005--1.006 \\
-Intermediate lock ($c/r{=}0.10$, ref.) & 800 & 300 & 3.041 & 0.255 & 63.03 & 1.134 & 1.022--1.068 & 1.118--1.134 \\
-Kinetic lock ($c/r{=}1.00$) & 3{,}000 & 3{,}000 & 4.060 & 0.0375 & 69.23 & 1.630 & 1.470--1.487 & 1.590--1.630 \\
+Pre-equilibrium ($c/r{=}0.005$) & 100 & 15 & 1.889 & 2.189 & 44.43 & 1.006 & 0.907--0.947 / 0.818--0.890 & 1.004--1.006 \\
+Intermediate lock ($c/r{=}0.10$, ref.) & 800 & 300 & 3.041 & 0.255 & 63.03 & 1.134 & 1.022--1.068 / 0.922--1.007 & 1.103--1.134 \\
+Kinetic lock ($c/r{=}1.00$) & 3{,}000 & 3{,}000 & 4.060 & 0.0375 & 69.23 & 1.630 & 1.470--1.487 / 1.325--1.358 & 1.551--1.630 \\
 \midrule
-\multicolumn{9}{@{}l}{\textbf{Panel B: Nested Neuronal Rate-Budget Magnitudes (Ref.\ SBS5 $= 14.5$, Total $= 16.0\,\mathrm{sSNVs}\,\mathrm{yr}^{-1}$~\citep{ganz2024cell})}} \\
+\multicolumn{9}{@{}l}{\textbf{Panel B: Per-Fresh-Encounter Neuronal Rate-Budget Sensitivity ($q=0.75$; Ref.\ SBS5 $= 14.5$, Total $= 16.0\,\mathrm{sSNVs}\,\mathrm{yr}^{-1}$)}} \\
 \midrule
 Operating Point & $N_{\BER}$ & $r_{\mathrm{le}}$ & $P_{\mathrm{fix}}$ & Total $\POLB$ & OQS Taut. & Wobble & Ratio / 14.5 & Ratio / 16.0 \\
  & ($\mathrm{d}^{-1}$) & (dim.) & ($\times 10^{-3}$) & ($\mathrm{yr}^{-1}$) & ($\mathrm{yr}^{-1}$) & ($\mathrm{yr}^{-1}$) & (Tot / Taut) & (Total \%) \\
 \midrule
 Low-flux sensitivity & 10{,}000 & 0.001 & 0.999 & 1.855 & 1.014 & 0.841 & 12.80\% / 6.99\% & 11.60\% \\
-\textbf{Primary reference} & \textbf{15{,}000} & \textbf{0.002} & \textbf{1.497} & \textbf{4.170} & \textbf{2.280} & \textbf{1.891} & \textbf{28.76\% / 15.72\%} & \textbf{26.06\%} \\
+\textbf{Primary per-encounter ref.} & \textbf{15{,}000} & \textbf{0.002} & \textbf{1.497} & \textbf{4.170} & \textbf{2.280} & \textbf{1.891} & \textbf{28.76\% / 15.72\%} & \textbf{26.06\%} \\
 High-flux sensitivity & 20{,}000 & 0.004 & 2.490 & 9.249 & 5.056 & 4.193 & 63.79\% / 34.87\% & 57.81\% \\
+\midrule
+\multicolumn{9}{@{}l}{\textbf{Panel C: Event-Denominator Audit (Per-Fresh-Encounter $e$ vs.\ Completed-Repair Renewal $P_{\mathrm{ren}} = e/[e+(1-q)s]$; Interm.\ Lock)}} \\
+\midrule
+Substrate Model / Event & $q$ & $s$ & $P_{\mathrm{err}}(\mathrm{H_{2}O})$ & $P_{\mathrm{err}}(\mathrm{D_{2}O})$ & $\KIE_{\mathrm{tot}}$ & $\POLB$ $\mathrm{yr}^{-1}$ & OQS $\mathrm{yr}^{-1}$ & Ratio / 14.5 \\
+\midrule
+Single $\mathrm{G{\cdot}T}$ / Per encounter & 0.25 & --- & $1.014{\times}10^{-4}$ & $8.943{\times}10^{-5}$ & 1.1336 & 1.390 & 0.760 & 9.59\% \\
+Single $\mathrm{G{\cdot}T}$ / Renewal ($s{=}1.00$) & 0.25 & 1.00 & $1.352{\times}10^{-4}$ & $1.192{\times}10^{-4}$ & 1.1335 & 1.853 & 1.013 & 12.78\% \\
+Single $\mathrm{G{\cdot}T}$ / Renewal ($s{=}0.50$) & 0.25 & 0.50 & $2.703{\times}10^{-4}$ & $2.384{\times}10^{-4}$ & 1.1335 & 3.706 & 2.026 & 25.56\% \\
+Single $\mathrm{G{\cdot}T}$ / Renewal ($s{=}0.10$) & 0.25 & 0.10 & $1.350{\times}10^{-3}$ & $1.191{\times}10^{-3}$ & 1.1334 & 18.510 & 10.118 & 127.65\% \\
+3-incorrect pooled / Per encounter & 0.75 & --- & $3.041{\times}10^{-4}$ & $2.683{\times}10^{-4}$ & 1.1336 & 4.170 & 2.280 & 28.76\% \\
+3-incorrect pooled / Renewal ($s{=}1.00$) & 0.75 & 1.00 & $1.215{\times}10^{-3}$ & $1.072{\times}10^{-3}$ & 1.1334 & 16.661 & 9.107 & 114.90\% \\
+3-incorrect pooled / Renewal ($s{=}0.50$) & 0.75 & 0.50 & $2.427{\times}10^{-3}$ & $2.142{\times}10^{-3}$ & 1.1332 & 33.282 & 18.193 & 229.53\% \\
 \bottomrule
 \end{tabular}
 }
@@ -177,7 +198,7 @@ High-flux sensitivity & 20{,}000 & 0.004 & 2.490 & 9.249 & 5.056 & 4.193 & 63.79
 
 \begin{table}[h!]
 \centering
-\caption{\textbf{Exact 12-dimensional $^{14}\mathrm{N}$ CISS--Haberkorn--GKSL audit across all 12 oriented, pure-singlet, 3D-isotropic, orbital, and null-control scenarios.} Source: Supplementary Data~10 (\nolinkurl{data/m4_geomagnetic_ciss_coupling.csv}). Closed-shell B-DNA has zero Zeeman shift ($0.000$ pp) and a separate Boltzmann triplet population $P_{\mathrm{triplet}} = 4.02\times 10^{-57}$.}
+\caption{\textbf{Exact 12-dimensional $^{14}\mathrm{N}$ CISS--Haberkorn--GKSL reaction-yield audit across all 13 oriented, pure-singlet, 3D-isotropic, orbital, and null-control scenarios.} Source: Supplementary Data~11 (\nolinkurl{data/m4_geomagnetic_ciss_coupling.csv}; four $\infty$ entries stored explicitly as \texttt{"inf"} strings in the consolidated Excel workbook). Closed-shell B-DNA has zero Zeeman shift ($0.000$ pp) and a separate Boltzmann triplet population $P_{\mathrm{triplet}} = 4.02\times 10^{-57}$.}
 \label{tab:s3_ciss}
 \scriptsize
 \setlength{\tabcolsep}{2.6pt}
@@ -192,12 +213,13 @@ Pure-singlet $P_{\mathrm{S}}$ ($75^{\circ}$) & $+50 \to -50$ & Ori.\ / $P_{\math
 Inclination ($0^{\circ}\to 90^{\circ}$) & $50 \to 50$ & Ori.\ / $-\chi$ & 2.0 & $+2.593$ & 3.146 & $6.41{\times}10^{3}$ & Oriented conditional \\
 Hypomagnetic shield ($75^{\circ}$) & $50 \to 0.5$ & Ori.\ / $-\chi$ & 2.0 & $-3.953$ & 4.767 & $2.69{\times}10^{3}$ & Oriented falsifier \\
 ISS LEO orbital ($75^{\circ}$) & $40 \to 0.5$ & Ori.\ / $-\chi$ & 2.0 & $-3.090$ & 3.707 & $4.32{\times}10^{3}$ & Oriented LEO \\
-Geomagnetic storm ($+500\,\mathrm{nT}$) & $50 \to 50.5$ & Ori.\ / $-\chi$ & 2.0 & $+0.0434$ & 0.0536 & $2.44{\times}10^{7}$ & Sub-$0.1\%$ weak \\
-Quiet $S_{q}$ / Bartels ($+50\,\mathrm{nT}$) & $50 \to 50.05$ & Ori.\ / $-\chi$ & 2.0 & $+0.00434$ & 0.00536 & $2.44{\times}10^{9}$ & Excluded \\
+Geomagnetic storm ($+500\,\mathrm{nT}$, $75^{\circ}$) & $50 \to 50.5$ & Ori.\ / $-\chi$ & 2.0 & $+0.0434$ & 0.0536 & $2.44{\times}10^{7}$ & Sub-$0.1\%$ weak \\
+Quiet $S_{q}$ ($+50\,\mathrm{nT}$, $75^{\circ}$) & $50 \to 50.05$ & Ori.\ / $-\chi$ & 2.0 & $+0.00434$ & 0.00536 & $2.44{\times}10^{9}$ & Excluded (oriented) \\
 Achiral control ($\chi=0^{\circ}$) & $+50 \to -50$ & Ori.\ / $-\chi$ & 2.0 & $-1.25{\times}10^{-14}$ & $5.73{\times}10^{-14}$ & $\infty$ & Numerical zero \\
 Fast relaxation ($5\,\mathrm{ps}$) & $+50 \to -50$ & Ori.\ / $-\chi$ & $5{\times}10^{-6}$ & $+1.71{\times}10^{-13}$ & $4.46{\times}10^{-12}$ & $\infty$ & Numerical zero \\
 \textbf{3D Isotropic polarity} & $+50 \to -50$ & Iso.\ $12{\times}24$ & 2.0 & $-2.78{\times}10^{-15}$ & $3.92{\times}10^{-14}$ & $\infty$ & \textbf{Exact cancellation} \\
 \textbf{3D Isotropic HMF} & $50 \to 0.5$ & Iso.\ $12{\times}24$ & 2.0 & $-0.0346$ & 0.0408 & $3.18{\times}10^{7}$ & \textbf{$114\times$ attenuated} \\
+\textbf{3D Isotropic quiet $S_{q}$ ($+50\,\mathrm{nT}$)} & $50 \to 50.05$ & Iso.\ $12{\times}24$ & 2.0 & $+3.49{\times}10^{-5}$ & $4.12{\times}10^{-5}$ & $3.12{\times}10^{13}$ & \textbf{Excluded (isotropic)} \\
 Closed-shell B-DNA Zeeman & $50 \to 50$ & Null & 0 & $0.000$ & 0.000 & $\infty$ & Boltzmann null \\
 \bottomrule
 \end{tabular}
@@ -208,77 +230,77 @@ Closed-shell B-DNA Zeeman & $50 \to 50$ & Null & 0 & $0.000$ & 0.000 & $\infty$ 
 \section{Four-Locus Real-vs-Fake Human DNA Circuit Controls and G4-Bonus Ablation}
 \label{sec:supp_s2}
 
-Supplementary Table~\ref{tab:s4_circuits} reports the complete four-locus real-versus-fake permutation audit under the strand-symmetric eigenbasis KMS Davies--GKSL solver (\texttt{SEED = 20261225}; Supplementary Data~12), explicitly separating G4-bonus contributions (\texttt{No-Bonus}), zero-transport local trapping (\texttt{RateNorm}), uncoupled independent sites ($t_{i,i+1}=0$), strand-balanced GC-matched duplex fakes ($N=200$), and Altschul--Erickson single-strand Eulerian dinucleotide shuffles ($N=200$):
+Supplementary Table~\ref{tab:s4_circuits} reports the complete four-locus real-versus-fake permutation audit under the synchronized Glauber KMS Davies--GKSL solver (\texttt{SEED = 20261225}; Supplementary Data~13), leading with single-strand Altschul--Erickson Eulerian dinucleotide shuffles ($N=200$) alongside G4-bonus ablation (\texttt{No-Bonus}), local \texttt{RateNorm}, uncoupled independent sites ($t_{i,i+1}=0$), and strand-balanced GC-matched duplex fakes ($N=200$):
 \begin{itemize}
-  \item \textbf{G4-bonus ablation:} Even with G4-specific energy lowering ($-0.08\,\mathrm{eV}$) and elevated G4 trapping rate ($5\times 10^{7}\,\mathrm{s}^{-1}$) disabled, intrinsic $\mathrm{GG}$/$\mathrm{GGG}$ stacking retains $48.30\%$ (\textit{MYC}) and $57.08\%$ (\textit{KRAS}) of KMS trapping inside the 19-base motif mask (vs.\ $57.35\%$ and $55.80\%$ with bonuses active, and $31.67\%$ uncoupled).
+  \item \textbf{Eulerian dinucleotide shuffles ($N=200$, primary shuffle null):} Because the $60\,\mathrm{bp}$ \textit{MYC} strand carries $37/60 = 61.7\%$ G on one strand, $145/200$ Eulerian permutations spontaneously regenerate G4 motifs ($55/200$ zero-G4; ensemble mean $38.13\%$ G4 trap share vs.\ real $56.91\%$, $p = 0.2438$, ensemble mean \texttt{S2a} $+4.09\%$), whereas \textit{KRAS} reaches $p = 0.0398$ before multiplicity adjustment (mean $6.75\%$, $173/200$ zero-G4).
+  \item \textbf{G4-bonus ablation:} With G4-specific energy lowering ($-0.08\,\mathrm{eV}$) and elevated G4 trapping rate ($5\times 10^{7}\,\mathrm{s}^{-1}$) disabled, intrinsic $\mathrm{GG}$/$\mathrm{GGG}$ stacking retains $48.17\%$ (\textit{MYC}) and $56.71\%$ (\textit{KRAS}) of Glauber KMS trapping inside the 19-base motif mask (vs.\ $56.91\%$ and $55.52\%$ with bonuses active, and $31.67\%$ uncoupled).
   \item \textbf{Strand-balanced GC-matched duplex fakes ($N=200$):} Preserving exact duplex GC content while equalizing G and C across strands reduces G4 motif trapping to $0.00\%$ in \textit{MYC} and \textit{KRAS} fakes ($p = 1/201 = 0.0050$); \textit{TP53} strand-balanced fakes exhibit a trace $0.23\%$ G4 share.
-  \item \textbf{Altschul--Erickson Eulerian dinucleotide shuffles ($N=200$):} Because the $60\,\mathrm{bp}$ \textit{MYC} strand carries $37/60 = 61.7\%$ G on one strand, $145/200$ Eulerian permutations spontaneously re-form G4 motifs (mean $38.25\%$ G4 trap share, $p = 0.2438$; $55/200$ have zero G4 sites), whereas \textit{KRAS} drops sharply (mean $6.79\%$, $p = 0.0398$; $173/200$ have zero G4 sites). Retaining the complete distribution rather than cherry-picking G4-free shuffles avoids circular inference.
 \end{itemize}
 
 \begin{table}[h!]
 \centering
-\caption{\textbf{Four-locus human DNA circuit audit under exact strand-symmetric KMS Davies--GKSL transport, G4-bonus ablation, and null ensembles.} Source: Supplementary Data~12 (\nolinkurl{data/m5_human_dna_circuits_real_vs_fake.csv}; $N=200$ permutations per ensemble).}
+\caption{\textbf{Four-locus human DNA circuit audit under synchronized Glauber KMS Davies--GKSL transport, G4-bonus ablation, and null ensembles.} Source: Supplementary Data~13 (\nolinkurl{data/m5_human_dna_circuits_real_vs_fake.csv}; $N=200$ permutations per ensemble).}
 \label{tab:s4_circuits}
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lccccccccc@{}}
 \toprule
-Human Locus & GC & G4 & Davies G4 & No-Bonus & RateNorm & GC-Bal Fake & Dinuc Fake & Real \texttt{S2a} & Real \texttt{S2d} \\
-(NCBI RefSeq) & (\%) & (bp) & Trap (\%) & G4 (\%) & G4 (\%) & (\% / $p$) & (\% / $p$) & ($+50\,\mu\mathrm{T}$ Ori.) & ($50\,\mu\mathrm{T}$ Iso.) \\
+Human Locus & GC & G4 & Davies G4 & No-Bonus & RateNorm & Euler Dinuc & GC-Bal Fake & Real \texttt{S2a} & Real \texttt{S2d} \\
+(NCBI RefSeq, $60\,\mathrm{bp}$) & (\%) & (bp) & Trap (\%) & G4 (\%) & G4 (\%) & (\% / $p$) & (\% / $p$) & ($+50\,\mu\mathrm{T}$ Ori.) & ($50\,\mu\mathrm{T}$ Iso.) \\
 \midrule
-\textit{MYC} NHE~$\mathrm{III}_{1}$ (\nolinkurl{NG_007161.2}) & 71.7 & 19 & 57.35 & 48.30 & 67.86 & 0.00 / 0.0050 & 38.25 / 0.2438 & $+6.14\%$ & $+0.054\%$ \\
-\textit{KRAS} NHE G4 (\nolinkurl{NG_007524.2}) & 73.3 & 19 & 55.80 & 57.08 & 74.51 & 0.00 / 0.0050 & 6.79 / 0.0398 & $+5.92\%$ & $+0.052\%$ \\
-\textit{TP53} R248 CpG (\nolinkurl{NG_017013.2}) & 58.3 & 0 & 0.00 & 0.00 & 0.00 & 0.23 / 1.0000 & 0.00 / 1.0000 & $0.00\%$ & $0.000\%$ \\
+\textit{MYC} NHE~$\mathrm{III}_{1}$ (\nolinkurl{NG_007161.2}) & 71.7 & 19 & 56.91 & 48.17 & 67.86 & 38.13 / 0.2438 & 0.00 / 0.0050 & $+6.10\%$ & $+0.054\%$ \\
+\textit{KRAS} NHE G4 (\nolinkurl{NG_007524.2}) & 73.3 & 19 & 55.52 & 56.71 & 74.51 & 6.75 / 0.0398 & 0.00 / 0.0050 & $+5.89\%$ & $+0.052\%$ \\
+\textit{TP53} R248 CpG (\nolinkurl{NG_017013.2}) & 58.3 & 0 & 0.00 & 0.00 & 0.00 & 0.00 / 1.0000 & 0.23 / 1.0000 & $0.00\%$ & $0.000\%$ \\
 Human AT Intron (\nolinkurl{NG_007524.2}) & 18.3 & 0 & 0.00 & 0.00 & 0.00 & 0.00 / 1.0000 & 0.00 / 1.0000 & $0.00\%$ & $0.000\%$ \\
 \bottomrule
 \end{tabular}
 }
 \end{table}
 
-\section{Empirical Audit on the 60{,}000-Generation \textit{E.~coli} B REL606 LTEE and Lesion-vs-Fixation Dissociation}
+\section{Empirical Audit on the \textit{E.~coli} B REL606 LTEE and Five-Model Comparison}
 \label{sec:supp_s3}
 
 \paragraph{Strict Biological Boundary and Five-Model Comparison.}
-Dividing bacteria in Richard Lenski's Long-Term Evolution Experiment (LTEE; \textit{E.~coli} B str.\ REL606, \nolinkurl{NC_012967.1}, $4{,}629{,}812\,\mathrm{bp}$) mutate through DNA Polymerase~III replication errors, MutS/MutL/MutH mismatch repair (MMR), MutT/MutM/MutY oxidative repair, and Pol~I gap filling, lacking mammalian circadian $\POLB$/BER~\citep{tenaillon2016nature,good2017nature,maddamsetti2020gbe,garushyants2024gbe}. All $30{,}877$ PASS substitutions from Good et al.~\citep{good2017nature} matched \nolinkurl{NC_012967.1} at $100.00\%$ (check \texttt{C19}). Re-evaluating the focal neutral $\mathrm{G{:}C}\to\mathrm{T{:}A}$ stratum ($n=398$ cases across $390$ positions, including $226$ synonymous and $172$ noncoding; $N=1{,}000$ base-matched G:C background loci) head-to-head across five models (Supplementary Table~\ref{tab:s5_ltee}B and Supplementary Figure~\ref{fig:figS1}) exposes why v1.0 Haken--Strobl cannot establish transport specificity: \texttt{Legacy\_HakenStrobl\_v1} ($\mathrm{AUROC} = 0.6672$) has rank correlation $\rho = 0.9983$ with zero-transport local \texttt{RateNorm} ($\mathrm{AUROC} = 0.6666$, $p = 2.18\times 10^{-22}$), whereas thermally equilibrated finite-range \texttt{Davies\_GKSL} achieves a modest but significant enrichment ($1.232\times$, $\mathrm{AUROC} = 0.5574$, $p = 7.92\times 10^{-4}$, $\rho = 0.6772$ vs.\ \texttt{RateNorm}). Thus, while \texttt{Davies\_GKSL} preserves the direction of mechanistic dissociation across strata (neutral $\mathrm{G{:}C}\to\mathrm{T{:}A}$ $1.232\times$ vs.\ MMR-null $\mathrm{G{:}C}\to\mathrm{A{:}T}$ $0.835\times$, $\mathrm{AUROC} = 0.414$, $p = 5.80\times 10^{-8}$), evolutionary LTEE mutation fixation is dominated by local trapping/repair rates (\texttt{RateNorm}) rather than multi-base-pair charge migration---in direct contrast to primary single-nucleotide 8-oxoG lesion maps in human HAP1 cells (\texttt{GSE272366}, Main Text Table~3 and Supplementary Table~\ref{tab:s8_gse272366}).
+Dividing bacteria in Richard Lenski's Long-Term Evolution Experiment (LTEE; \textit{E.~coli} B str.\ REL606, \nolinkurl{NC_012967.1}, $4{,}629{,}812\,\mathrm{bp}$) mutate through DNA Polymerase~III replication errors, MutS/MutL/MutH mismatch repair (MMR), MutT/MutM/MutY oxidative repair, and Pol~I gap filling, lacking mammalian circadian $\POLB$/BER~\citep{tenaillon2016nature,good2017nature,maddamsetti2020gbe,garushyants2024gbe}. All $30{,}877$ PASS substitutions from Good et al.~\citep{good2017nature} (including population timepoints up to $63{,}000$ generations) matched \nolinkurl{NC_012967.1} at $100.00\%$ (check \texttt{C19}). Re-evaluating the focal neutral $\mathrm{G{:}C}\to\mathrm{T{:}A}$ stratum ($n=398$ population--site events across $390$ distinct coordinates; $N=1{,}000$ base-matched G:C background loci) head-to-head across five models under synchronized Glauber Eq.~\eqref{eq:s_kms_dna} (Supplementary Table~\ref{tab:s5_ltee}B and Supplementary Figure~\ref{fig:figS1}a) confirms that \texttt{Legacy\_HakenStrobl\_v1} ($\mathrm{AUROC} = 0.6672$) is nearly degenerate ($\rho = 0.9983$) with zero-transport local \texttt{RateNorm} ($\mathrm{AUROC} = 0.6666$, $p = 2.18\times 10^{-22}$), whereas Glauber \texttt{Davies\_GKSL} achieves a modest enrichment ($1.224\times$, $\mathrm{AUROC} = 0.5550$, $p = 1.32\times 10^{-3}$, $\rho = 0.6711$ vs.\ \texttt{RateNorm}) and \texttt{Davies\_UnifK} reaches $0.5728$ ($p = 2.12\times 10^{-5}$). Because species, assay, eligibility, matching, and evolutionary endpoints all differ between HAP1 Click-code-seq and LTEE, a local score outperforming transport in LTEE documents empirical divergence rather than directly measuring DNA repair.
 
-\paragraph{Unified 61-bp Proximal-Pair Audit and First-Detection Timing Check.}
-Evaluating \emph{all} $318$ eligible proximal ($5$--$30\,\mathrm{bp}$) same-population LTEE mutation pairs inside a single unified $61\,\mathrm{bp}$ window (resolving the v1.0 $41\,\mathrm{bp}$ truncation that dropped $21$--$30\,\mathrm{bp}$ pairs and capped the count at $150$) yields a simulated median absolute \texttt{Davies\_GKSL} trapping shift of $0.040\%$ and mean $7.65\%$ (Supplementary Figure~\ref{fig:figS1}c; high-tail values clipped into the final display bin). Crucially, inspecting first-detection generations in the LTEE allele-frequency time series shows balanced coordinate ordering ($148$ left-earlier, $154$ left-later, $16$ tied, $0$ undetected), proving that genomic coordinate proximity cannot establish evolutionary temporal ordering or causal pair-wise mutagenesis without independently phased phylogenies.
+\paragraph{Unified 61-bp Adjacent Proximal-Pair Audit and First-Detection Span.}
+Selecting all adjacent same-population LTEE pairs separated by $5$--$30\,\mathrm{bp}$ whose right-hand coordinate is a G:C base pair yields $318$ eligible pairs evaluated inside a unified $61\,\mathrm{bp}$ window, with simulated Glauber \texttt{Davies\_GKSL} median absolute shift $0.021\%$ and mean $6.15\%$ (Supplementary Figure~\ref{fig:figS1}c). First-detection timing across all available population columns (spanning up to $63{,}000$ generations, as $9$ \texttt{p6} pairs have first detections between $60{,}500$ and $63{,}000$ generations) is balanced ($148$ left-earlier, $154$ left-later, $16$ tied, $0$ undetected; restricted through $60{,}000$ generations: $142$ left-earlier, $151$ left-later, $16$ tied, $9$ unknown), confirming that interval-censored first detections and coordinate proximity do not establish mutation order or causal pair-wise mutagenesis.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.98\textwidth]{figures/figS1_ecoli_ltee_circuit_validation.png}
-  \caption{\textbf{Empirical audit of the 60{,}000-generation \textit{E.~coli} B REL606 LTEE ($30{,}877$ PASS SNPs, $100.00\%$ \nolinkurl{NC_012967.1} reference match) showing lesion-vs-fixation model dissociation and unified 61-bp proximal-pair diagnostics.} \textbf{a}, Five-stratum comparison of \texttt{Davies\_GKSL} versus zero-transport \texttt{RateNorm} enrichment across neutral $\mathrm{G{:}C}\to\mathrm{T{:}A}$ ($n=398$), selected missense $\mathrm{G{:}C}\to\mathrm{T{:}A}$ ($500/577$), non-mutator neutral G:C ($185$), MMR-null $\mathrm{G{:}C}\to\mathrm{A{:}T}$ ($500/3{,}299$), and \textit{mutT} $\mathrm{A{:}T}\to\mathrm{C{:}G}$ ($500/3{,}347$). \textbf{b}, Five-model AUROC comparison on focal neutral $\mathrm{G{:}C}\to\mathrm{T{:}A}$ ($n=398$ vs.\ $1{,}000$ background) showing that local \texttt{RateNorm} ($0.6666$) and \texttt{Legacy\_HakenStrobl\_v1} ($0.6672$, $\rho=0.9983$) outperform finite-range \texttt{Davies\_GKSL} ($0.5574$), contrasting directly with primary human 8-oxoG-seq (\texttt{GSE272366}). \textbf{c}, Simulated \texttt{Davies\_GKSL} trapping shifts across all $318$ proximal ($5$--$30\,\mathrm{bp}$) same-population LTEE pairs in a unified $61\,\mathrm{bp}$ window (median $0.04\%$, mean $7.65\%$; balanced temporal order $148$ left-earlier vs.\ $154$ left-later, $16$ tied; high-tail values clipped to the final display bin).}
+  \caption{\textbf{Empirical audit of the \textit{E.~coli} B REL606 LTEE ($30{,}877$ PASS SNPs up to $63{,}000$ generations, $100.00\%$ \nolinkurl{NC_012967.1} reference match) under synchronized Glauber KMS transport.} \textbf{a}, Five-model AUROC comparison on focal neutral $\mathrm{G{:}C}\to\mathrm{T{:}A}$ ($n=398$ vs.\ $1{,}000$ background), showing that local \texttt{RateNorm} ($0.6666$) and \texttt{Legacy\_HakenStrobl\_v1} ($0.6672$, $\rho=0.9983$) outperform Glauber \texttt{Davies\_GKSL} ($0.5550$), \texttt{Davies\_UnifK} ($0.5728$), and \texttt{ClassHop\_NN} ($0.5193$). \textbf{b}, Five-stratum comparison of \texttt{Davies\_GKSL} versus zero-transport \texttt{RateNorm} across neutral $\mathrm{G{:}C}\to\mathrm{T{:}A}$ ($n=398$), selected missense $\mathrm{G{:}C}\to\mathrm{T{:}A}$ ($500/577$), non-mutator neutral G:C ($185$), MMR-null $\mathrm{G{:}C}\to\mathrm{A{:}T}$ ($500/3{,}299$), and \textit{mutT} $\mathrm{A{:}T}\to\mathrm{C{:}G}$ ($500/3{,}347$). \textbf{c}, Predicted Glauber \texttt{Davies\_GKSL} trapping shifts across all $318$ adjacent same-population proximal ($5$--$30\,\mathrm{bp}$, right-site G/C) LTEE pairs in a unified $61\,\mathrm{bp}$ window (median $0.02\%$, mean $6.15\%$; balanced first-detection order $148$ left-earlier, $154$ left-later, $16$ tied across timepoints up to $63{,}000$ generations).}
   \label{fig:figS1}
 \end{figure}
 
 \begin{table}[h!]
 \centering
-\caption{\textbf{Five-stratum \textit{E.~coli} REL606 LTEE audit and five-model comparison on focal neutral $\mathrm{G{:}C}\to\mathrm{T{:}A}$ substitutions ($n=398$ vs.\ $1{,}000$ background).} Sources: Supplementary Data~15--16 (\nolinkurl{data/m5_ecoli_ltee_neutral_validation.csv}, \nolinkurl{data/m5_ecoli_ltee_model_comparison.csv}).}
+\caption{\textbf{Five-stratum \textit{E.~coli} REL606 LTEE audit and five-model comparison on focal neutral $\mathrm{G{:}C}\to\mathrm{T{:}A}$ substitutions ($n=398$ vs.\ $1{,}000$ background) under synchronized Glauber Eq.~\eqref{eq:s_kms_dna}.} Sources: Supplementary Data~16--17 (\nolinkurl{data/m5_ecoli_ltee_neutral_validation.csv}, \nolinkurl{data/m5_ecoli_ltee_model_comparison.csv}).}
 \label{tab:s5_ltee}
 \scriptsize
 \setlength{\tabcolsep}{2.6pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
-\multicolumn{8}{@{}l}{\textbf{Panel A: Five Evolutionary Strata (\texttt{Davies\_GKSL} vs.\ \texttt{RateNorm}, $41\,\mathrm{bp}$ Windows)}} \\
+\multicolumn{8}{@{}l}{\textbf{Panel A: Five Evolutionary Strata (Glauber \texttt{Davies\_GKSL} vs.\ \texttt{RateNorm}, $41\,\mathrm{bp}$ Windows)}} \\
 \midrule
 LTEE Stratum & $n_{\mathrm{scored}}/n_{\mathrm{avail}}$ & Obs.\ Davies & vs.\ Bg & AUROC$_{\mathrm{Davies}}$ & $p_{\mathrm{MWU}}$ (Davies) & AUROC$_{\mathrm{RateNorm}}$ & $p_{\mathrm{MWU}}$ (RateNorm) \\
 \midrule
-Neutral $\mathrm{G{:}C}\to\mathrm{T{:}A}$ (12 pops) & 398/398 & 2.519 & $1.232\times$ & 0.5574 & $7.92{\times}10^{-4}$ & 0.6666 & $2.18{\times}10^{-22}$ \\
-Missense $\mathrm{G{:}C}\to\mathrm{T{:}A}$ (Coding) & 500/577 & 1.991 & $0.974\times$ & 0.5121 & $0.445$ & 0.5690 & $1.30{\times}10^{-5}$ \\
-Non-Mutator Neutral G:C (6 pops) & 185/185 & 1.864 & $0.912\times$ & 0.4664 & $0.146$ & 0.5834 & $3.10{\times}10^{-4}$ \\
-MMR-Null Neutral $\mathrm{G{:}C}\to\mathrm{A{:}T}$ (4 pops) & 500/3{,}299 & 1.708 & $0.835\times$ & 0.4142 & $5.80{\times}10^{-8}$ & 0.4583 & $8.38{\times}10^{-3}$ \\
-\textit{mutT} Neutral $\mathrm{A{:}T}\to\mathrm{C{:}G}$ (Pool Ctrl) & 500/3{,}347 & $4{\times}10^{-6}$ & $1.087\times$ & 0.5249 & $0.115$ & 0.6005 & $2.06{\times}10^{-10}$ \\
+Neutral $\mathrm{G{:}C}\to\mathrm{T{:}A}$ (12 pops) & 398/398 & 2.496 & $1.224\times$ & 0.5550 & $1.32{\times}10^{-3}$ & 0.6666 & $2.18{\times}10^{-22}$ \\
+Missense $\mathrm{G{:}C}\to\mathrm{T{:}A}$ (Coding) & 500/577 & 1.977 & $0.969\times$ & 0.5093 & $0.556$ & 0.5690 & $1.30{\times}10^{-5}$ \\
+Non-Mutator Neutral G:C (6 pops) & 185/185 & 1.858 & $0.911\times$ & 0.4652 & $0.132$ & 0.5834 & $3.10{\times}10^{-4}$ \\
+MMR-Null Neutral $\mathrm{G{:}C}\to\mathrm{A{:}T}$ (4 pops) & 500/3{,}299 & 1.698 & $0.833\times$ & 0.4136 & $4.70{\times}10^{-8}$ & 0.4583 & $8.38{\times}10^{-3}$ \\
+\textit{mutT} Neutral $\mathrm{A{:}T}\to\mathrm{C{:}G}$ (Pool Ctrl) & 500/3{,}347 & $5{\times}10^{-6}$ & $1.085\times$ & 0.5227 & $0.151$ & 0.6005 & $2.06{\times}10^{-10}$ \\
 \midrule
 \multicolumn{8}{@{}l}{\textbf{Panel B: Five-Model Comparison on Focal Neutral $\mathrm{G{:}C}\to\mathrm{T{:}A}$ ($n=398$ Cases vs.\ $1{,}000$ Controls)}} \\
 \midrule
 Model & $n_{\mathrm{cases}}/n_{\mathrm{ctrl}}$ & AUROC & Case/Bg & MWU $p$ & Spearman $\rho$ & \multicolumn{2}{l}{Interpretation} \\
  & & & (ratio) & & (vs.\ RateNorm) & \multicolumn{2}{l}{} \\
 \midrule
-\texttt{Davies\_GKSL} & 398/1{,}000 & 0.5574 & 1.2321 & $7.92{\times}10^{-4}$ & 0.6772 & \multicolumn{2}{l}{Finite-range KMS transport} \\
-\texttt{Davies\_UnifK} & 398/1{,}000 & 0.5742 & 1.3056 & $1.47{\times}10^{-5}$ & 0.6881 & \multicolumn{2}{l}{KMS transport, uniform $k_{\mathrm{trap}}$} \\
-\texttt{ClassHop\_NN} & 398/1{,}000 & 0.5193 & 0.9534 & $0.260$ & 0.5117 & \multicolumn{2}{l}{Nearest-neighbor classical hop} \\
+\texttt{Davies\_GKSL} & 398/1{,}000 & 0.5550 & 1.2236 & $1.32{\times}10^{-3}$ & 0.6711 & \multicolumn{2}{l}{Finite-range Glauber KMS transport} \\
+\texttt{Davies\_UnifK} & 398/1{,}000 & 0.5728 & 1.2949 & $2.12{\times}10^{-5}$ & 0.6843 & \multicolumn{2}{l}{Glauber, uniform $k_{\mathrm{trap}}$ ($10^{7}/10^{3}$)} \\
+\texttt{ClassHop\_NN} & 398/1{,}000 & 0.5193 & 0.9534 & $0.260$ & 0.5117 & \multicolumn{2}{l}{Detailed-balance NN hopping} \\
 \texttt{RateNorm} & 398/1{,}000 & \textbf{0.6666} & 1.2788 & $2.18{\times}10^{-22}$ & 1.0000 & \multicolumn{2}{l}{Zero-transport local trapping/repair} \\
 \texttt{Legacy\_HakenStrobl\_v1} & 398/1{,}000 & \textbf{0.6672} & 1.2901 & $1.56{\times}10^{-22}$ & 0.9983 & \multicolumn{2}{l}{Degenerate with \texttt{RateNorm}} \\
 \bottomrule
@@ -287,126 +309,138 @@ Model & $n_{\mathrm{cases}}/n_{\mathrm{ctrl}}$ & AUROC & Case/Bg & MWU $p$ & Spe
 \end{table}
 
 \clearpage
-\section{Complete 21-Check Deterministic Verification Ledger}
+\section{Complete 22-Check Deterministic Verification Ledger}
 \label{sec:supp_s4}
 
-Supplementary Table~\ref{tab:s6_ledger} documents all 21 automated computational certification assertions recorded in \nolinkurl{data/polb_oqs_master_summary.json} (\texttt{SEED = 20261225}, \texttt{21/21 PASS}), together with the independent zero-refit human \textit{CRY1} conservation and symmetry audit (\nolinkurl{cry1_validation/cry1_summary.json}) verified against clean-room output directories (\texttt{rtol=1e-9}, \texttt{atol=1e-10}, exact \texttt{NaN}/$\pm\infty$ masks via \nolinkurl{scripts/verify_reproducibility.py --compare-dir}).
+Supplementary Table~\ref{tab:s6_ledger} documents all 22 automated internal computational and empirical-pipeline certification assertions recorded in \nolinkurl{data/polb_oqs_master_summary.json} (\texttt{version = 3.0.0}, \texttt{SEED = 20261225}, \texttt{22/22 PASS}), together with the independent zero-refit human \textit{CRY1} conservation and symmetry audit (\nolinkurl{cry1_validation/cry1_summary.json}). These assertions verify deterministic numerical integrity and pipeline reproducibility and are distinct from independent biological proof of physical mechanisms.
 
 \begin{table}[h!]
 \centering
-\caption{\textbf{Complete 21-check deterministic verification ledger across Modules~1--6 and the independent zero-refit \textit{CRY1} validation.} Sources: \nolinkurl{data/polb_oqs_master_summary.json} and \nolinkurl{cry1_validation/cry1_summary.json}.}
+\caption{\textbf{Complete 22-check deterministic verification ledger across Modules~1--6 and the zero-refit \textit{CRY1} portability audit.} Sources: \nolinkurl{data/polb_oqs_master_summary.json} and \nolinkurl{cry1_validation/cry1_summary.json}.}
 \label{tab:s6_ledger}
 \scriptsize
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{2.8pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lll@{}}
 \toprule
-Check ID & Verification Criterion & Certified Value / Status \\
+Check ID & Internal Verification Criterion & Certified Value / Status \\
 \midrule
 \texttt{C1} & Davies--GKSL KMS stationarity kernel residual & $\le 2.28\times 10^{-27}$ ($<10^{-22}$) \textbf{PASS} \\
 \texttt{C2} & Stationary off-diagonal coherence & $0.0$ (exact zero) \textbf{PASS} \\
-\texttt{C3} & Choi PPT lower bound ($1$--$5\,\mathrm{ps}$) \& $t_{1/3}$ still entangled & $t_{\mathrm{PPT}} = 1.250$--$2.486\,\mathrm{ps}$; $\lambda_{\min}(t_{1/3}) \le -0.110$ \textbf{PASS} \\
+\texttt{C3} & Choi PPT lower bound ($1$--$5\,\mathrm{ps}$, Brent) \& $t_{1/3}$ entangled & $t_{\mathrm{PPT}} = 1.250$--$2.486\,\mathrm{ps}$; $\lambda_{\min}(t_{1/3}) \le -0.110$ \textbf{PASS} \\
 \texttt{C4} & Stationary Gibbs diagonal classical state & $\RoM(\rho_{\mathrm{Gibbs}})=1.0000$ (stationary only) \textbf{PASS} \\
 \texttt{C5} & Asymmetric Eckart $\kappa_{\mathrm{H}} > 3$ and $\KIE_{\mathrm{tot}} > 2.5$ & $\kappa_{\mathrm{H}}=3.68$, $\KIE_{\mathrm{tot}}=3.53\times$ \textbf{PASS} \\
 \texttt{C6} & Duplex $\mathrm{A{\cdot}T}$ rare-tautomer Gibbs suppression & $1.68\times 10^{-9}$ ($<10^{-8}$) \textbf{PASS} \\
-\texttt{C7} & Reference $\POLB$/BER nested partial magnitude vs.\ SBS5 & $28.76\%$ ($15.72\%$ OQS; $26.06\%$ of $16.0$) \textbf{PASS} \\
+\texttt{C7} & Reference per-encounter $\POLB$/BER magnitude vs.\ SBS5 & $28.76\%$ ($15.72\%$ OQS; renewal audited in SD3) \textbf{PASS} \\
 \texttt{C8} & Circadian hierarchy \& age-90 capacity dominance & $1.000<1.020<1.131\times$; $92.64\%$ capacity \textbf{PASS} \\
-\texttt{C9} & Neuronal clock linearity ($R^{2}>0.99$) \& sub-Gb $\mathrm{D_{2}O}$ & $R^{2}=0.99992$; $\mathrm{ExpA2/A3}$ $0.00085$--$0.0142\,\mathrm{Gb}$ adj.\ \textbf{PASS} \\
+\texttt{C9} & Constructed neuron trajectory $R^{2}>0.99$ \& sub-Gb $\mathrm{D_{2}O}$ & $R^{2}=0.99992$; $\mathrm{ExpA2/A3}$ $0.00085$--$0.0142\,\mathrm{Gb}$ adj.\ \textbf{PASS} \\
 \texttt{C10} & Spohn $\sigma(t)\ge 0$ and BER $>50\,E_{\mathrm{Landauer}}$ & $\sigma\ge 0$; $80.97\,E_{\mathrm{Landauer}}$ \textbf{PASS} \\
-\texttt{C11} & 12D $^{14}\mathrm{N}$ CISS 13-angle \& 3D isotropic cancellation & $8.057\%$ oriented; $2.78{\times}10^{-15}$ pp iso.\ \textbf{PASS} \\
-\texttt{C12} & Oriented $50\,\mu\mathrm{T}$ $>1\%$ vs.\ $S_{q}$ $<0.01\%$ \& nulls zero & $6.82\%/3.95\%$ vs.\ $0.0043\%$ \& $0.000$ \textbf{PASS} \\
-\texttt{C13} & Solar neutrino CEvNS and ISS SR/GR excluded ($<10^{-9}$) & $1.42{\times}10^{-14}$; $2.85{\times}10^{-10}$ \textbf{PASS} \\
+\texttt{C11} & 12D $^{14}\mathrm{N}$ CISS 13-angle \& 3D isotropic cancellation & $8.057\%$ oriented; $-2.78{\times}10^{-15}$ pp iso.\ \textbf{PASS} \\
+\texttt{C12} & Oriented $50\,\mu\mathrm{T}$ $>1\%$ vs.\ $S_{q}$ $<0.01\%$ \& nulls zero & $-6.82/-3.95$ pp vs.\ $+0.00434$ ($75^{\circ}$) / $+3.49{\times}10^{-5}$ (iso) \textbf{PASS} \\
+\texttt{C13} & Solar neutrino CEvNS and ISS SR/GR excluded ($<10^{-9}$) & $1.42{\times}10^{-14}$; $-2.85{\times}10^{-10}$ \textbf{PASS} \\
 \texttt{C14} & Absorbed-dose 5-env monotone \& Tier~1 invariant & $0.0034\to 7.034\,\mathrm{sSNVs}\,\mathrm{yr}^{-1}$; ID8 sep.\ \textbf{PASS} \\
-\texttt{C15} & Module~5 KMS Davies--GKSL trace, PSD, exact RC sym. & $\text{err}\le 4.55{\times}10^{-14}$; $\text{RC}\le 3.20{\times}10^{-14}$ \textbf{PASS} \\
-\texttt{C16} & Real \textit{MYC}/\textit{KRAS} vs.\ GC-duplex fake \& uncoupled null & $p=0.0050$ vs.\ $0.00\%$ fake \textbf{PASS} \\
-\texttt{C17} & Non-local $5$--$30\,\mathrm{bp}$ \texttt{G29T} rewiring vs.\ zero null & $+87.9\%$ loc.\ / $+678.3\%$ unif.\ vs.\ $0.000\%$ \textbf{PASS} \\
-\texttt{C18} & Absorbed-dose ablation \texttt{S0}--\texttt{S7d} \& isotropic null & \texttt{S2d} $+0.054\%$; \texttt{S7c} $+4.53\%$; \texttt{S7d} $+1.04\%$ \textbf{PASS} \\
-\texttt{C19} & LTEE $100\%$ ref match, enrichment \& unified 61-bp pairs & $30{,}877$ SNPs; $1.232\times$; $318$ pairs \textbf{PASS} \\
-\texttt{C20} & \texttt{GSE272366} zero-refit KMS beats RateNorm/Boltz/HS & $C=0.6401/0.5884/0.5564/0.5969$ \textbf{PASS} \\
-\texttt{C21} & \texttt{GSE272366} $5'$-GG polarity \& cellular G4 depletion & $\mathrm{OR}=1.726$ ($p{=}1.7{\times}10^{-60}$); G4 $\mathrm{OR}=0.369$ \textbf{PASS} \\
+\texttt{C15} & Module~5 Glauber KMS trace, PSD, exact RC symmetry & $\text{err}\le 4.00{\times}10^{-14}$; $\text{RC}\le 3.64{\times}10^{-15}$ \textbf{PASS} \\
+\texttt{C16} & Real \textit{MYC}/\textit{KRAS} vs.\ GC-duplex fake \& uncoupled null & $p=0.0050$ vs.\ $0.00\%$ fake (dinuc $p=0.2438/0.0398$) \textbf{PASS} \\
+\texttt{C17} & Non-local $5$--$30\,\mathrm{bp}$ \texttt{G29T} rewiring vs.\ zero null & $+78.9\%$ loc.\ / $+497.6\%$ unif.\ vs.\ $0.000\%$ \textbf{PASS} \\
+\texttt{C18} & Absorbed-dose ablation \texttt{S0}--\texttt{S7d} \& isotropic null & \texttt{S2d} $+0.054\%$; \texttt{S7c} $+4.53\%$; \texttt{S7d} $+1.03\%$ \textbf{PASS} \\
+\texttt{C19} & LTEE $100\%$ ref match, enrichment \& unified 61-bp pairs & $30{,}877$ SNPs; $1.224\times$; $318$ pairs \textbf{PASS} \\
+\texttt{C20} & \texttt{GSE272366} \texttt{chr22} Glauber $5\,\mathrm{kb}$ block-bootstrap & Primary $0.5912 [0.5694,0.6123]$; exact G+T $0.5471$ \textbf{PASS} \\
+\texttt{C21} & \texttt{GSE272366} G4 depletion all 3 chr \& pooled $5'$-GG & Pooled $\ge 2/3$ G4 $\mathrm{OR}=0.377$; $5'$-GG $\mathrm{OR}=1.518$ \textbf{PASS} \\
+\texttt{C22} & \texttt{GSE272366} frozen unseen \texttt{chr21}/\texttt{chr20} replication & Pooled unseen $0.5897 [0.5730,0.6064]$; exact G+T $0.5239$ \textbf{PASS} \\
 \midrule
-\texttt{CRY1} & Zero-refit exact eigenbasis \textit{CRY1} trace, PSD \& RC sym. & $\text{err}=1.85{\times}10^{-13}$; $\text{RC}=3.55{\times}10^{-15}$ \textbf{PASS} \\
+\texttt{CRY1} & Zero-refit exact Glauber \textit{CRY1} trace, PSD \& RC sym. & $\text{err}=6.39{\times}10^{-14}$; $\text{RC}=1.05{\times}10^{-15}$ \textbf{PASS} \\
 \bottomrule
 \end{tabular}
 }
 \end{table}
 
 \clearpage
-\section{Out-of-Sample Circadian Locus Validation: Human \textit{CRY1}}
+\section{Out-of-Sample Circadian Locus Portability Audit: Human \textit{CRY1}}
 \label{sec:supp_s5}
 
-To evaluate zero-refit generalization of the strand-symmetric KMS Davies--GKSL circuit engine (\texttt{SEED = 20261225}), I applied the exact eigenbasis solver (\nolinkurl{cry1_validation/run_cry1_full_test.py}, zero band truncation) to the authentic human circadian gene \textit{CRY1} (\textit{Homo sapiens}, Entrez \texttt{1407}, \nolinkurl{ENSG00000008405}, UniProt \texttt{Q16526}; GRCh38 minus-strand sense coordinates \nolinkurl{NC_000012.12:106991364-107093857}, canonical mRNA \nolinkurl{NM_004075.5}, protein \nolinkurl{NP_004066.1}, $586\,\mathrm{aa}$).
+To evaluate zero-refit portability of the synchronized Glauber KMS Davies--GKSL circuit engine (\texttt{SEED = 20261225}; applying fixed parameters to sequences without measured site-level oxidation outcomes tests portability rather than empirical validation), I executed the exact eigenbasis solver (\nolinkurl{cry1_validation/run_cry1_full_test.py}, zero band truncation) on authentic human \textit{CRY1} (\textit{Homo sapiens}, Entrez \texttt{1407}, \nolinkurl{ENSG00000008405}, UniProt \texttt{Q16526}; GRCh38 minus-strand sense coordinates \nolinkurl{NC_000012.12:106991364-107093857}, canonical mRNA \nolinkurl{NM_004075.5}, protein \nolinkurl{NP_004066.1}, $586\,\mathrm{aa}$).
 
 \paragraph{Genomic G4 Architecture, Clade~B Protein Distinction, and Allele-Copy Convention.}
-Scanning the $108{,}186\,\mathrm{bp}$ sense genomic window ($-5\,\mathrm{kb}$ upstream of the \nolinkurl{NM_004075.5} TSS to $+1\,\mathrm{kb}$ downstream) identifies $9$ canonical non-overlapping intramolecular G4 motifs ($5$ upstream of the TSS at $-4{,}954$, $-4{,}924$, $-4{,}890$, $-4{,}829$, and $-457\,\mathrm{bp}$; $3$ in Intron~1; $1$ distal) alongside $5$ canonical $\mathrm{CLOCK}$--$\mathrm{BMAL1}$ E-boxes (\texttt{CACGTG}). Auditing \nolinkurl{NP_004066.1} confirms $17$ tryptophan residues; because mammalian Clade~B CRY1 lacks canonical avian flavin photoreduction~\citep{denton2024natcommun}, a tryptophan count does not imply protein magnetoreception, and this audit characterizes intrinsic \emph{DNA promoter/intron G4 topology} strictly decoupled from coding exons. Specifying allele copy number explicitly, the single-copy haploid reference-length Tier~1 odometer ($90\,\mathrm{yr}$, $10^{6}$ neurons) predicts $6{,}411.5$ $\POLB$ sSNVs ($3{,}504.7$ OQS tautomer) across the $102{,}494\,\mathrm{bp}$ gene ($12{,}823.1$ diploid two-allele total) and $110.2$ $\POLB$ sSNVs ($60.2$ OQS) across the $1{,}761\,\mathrm{bp}$ CDS ($220.3$ diploid total). Exact eigenbasis solves conserve probability within $1.85\times 10^{-13}$ and satisfy exact reverse-complement symmetry within $3.55\times 10^{-15}$.
+Scanning the $108{,}186\,\mathrm{bp}$ sense genomic window ($-5\,\mathrm{kb}$ upstream of the \nolinkurl{NM_004075.5} TSS to $+1\,\mathrm{kb}$ downstream) identifies $9$ canonical non-overlapping intramolecular G4 motifs ($5$ upstream of the TSS at $-4{,}954$, $-4{,}924$, $-4{,}890$, $-4{,}829$, and $-457\,\mathrm{bp}$; $3$ in Intron~1; $1$ distal) alongside $5$ canonical $\mathrm{CLOCK}$--$\mathrm{BMAL1}$ E-boxes (\texttt{CACGTG}). Because mammalian Clade~B CRY1 lacks canonical avian flavin photoreduction~\citep{denton2024natcommun}, this audit characterizes intrinsic \emph{DNA promoter/intron G4 topology} strictly decoupled from coding exons. Under the single-copy haploid reference-length per-encounter odometer ($90\,\mathrm{yr}$, $10^{6}$ neurons), Tier~1 predicts $6{,}411.5$ $\POLB$ sSNVs ($3{,}504.7$ OQS tautomer) across the $102{,}494\,\mathrm{bp}$ gene ($12{,}823.1$ diploid two-allele total) and $110.2$ $\POLB$ sSNVs ($60.2$ OQS) across the $1{,}761\,\mathrm{bp}$ CDS ($220.3$ diploid total). Exact eigenbasis Glauber solves conserve probability within $6.39\times 10^{-14}$ and satisfy reverse-complement symmetry within $1.05\times 10^{-15}$.
 
 \begin{figure}[h!]
   \centering
   \includegraphics[width=0.99\textwidth]{figures/figS2_cry1_human_circuit_ablation.png}
-  \caption{\textbf{Zero-refit out-of-sample KMS Davies--GKSL DNA circuit audit of human \textit{CRY1} (\nolinkurl{NC_000012.12}).} \textbf{a}, Ninety-year mutation shifts ($\Delta$ vs.\ \texttt{S0}) across external-signal ablations (\texttt{S1}--\texttt{S7d}) comparing proximal promoter G4 (\texttt{L1}, 17 G4 bp), distal promoter super-G4 (\texttt{L2}, 42 G4 bp), and G4-free matched controls, contrasting oriented vs.\ 3D-isotropic CISS (\texttt{S2a}/\texttt{S2d}) and finite missions (\texttt{S7d}/\texttt{S7c}) vs.\ annualized ceilings (\texttt{S7a}/\texttt{S7b}). \textbf{b}, KMS G4 trapping share (with and without G4 bonuses) and oriented $+50\,\mu\mathrm{T}$ CISS shift across all six native $60\,\mathrm{bp}$ \textit{CRY1} loci versus $N=200$ strand-balanced GC-matched duplex fakes. \textbf{c}, Exploratory non-local $5$--$30\,\mathrm{bp}$ distal rewiring comparing the fragile proximal switch (\texttt{L1 C20A}, $17\to 0$ G4 bp: $+950.2\%$ uniform at site~25 [$+5\,\mathrm{bp}$] / $+324.5\%$ localized at site~29 [$+9\,\mathrm{bp}$]) against the partially redundant distal super-G4 (\texttt{L2 C24A}, $42\to 23$ G4 bp: $-70.6\%$ uniform / $-70.7\%$ localized) and the $0.000\%$ uncoupled null.}
+  \caption{\textbf{Zero-refit out-of-sample Glauber KMS Davies--GKSL DNA circuit portability audit of human \textit{CRY1} (\nolinkurl{NC_000012.12}).} \textbf{a}, Ninety-year mutation shifts ($\Delta$ vs.\ \texttt{S0}) across external-signal ablations (\texttt{S1a}--\texttt{S7b}) comparing distal super-G4 (\texttt{L2}, 42 G4 bp), proximal promoter G4 (\texttt{L1}, 17 G4 bp), and G4-free controls, contrasting oriented vs.\ 3D-isotropic CISS (\texttt{S2a}/\texttt{S2d}) and finite missions (\texttt{S7d}/\texttt{S7c}) vs.\ annualized ceilings (\texttt{S7a}/\texttt{S7b}). \textbf{b}, Glauber KMS G4 trapping share (with and without G4 bonuses) across all six native $60\,\mathrm{bp}$ \textit{CRY1} loci versus $N=200$ Eulerian dinucleotide shuffles (\texttt{L1} $48.3\%$, dinuc $p=0.055$; \texttt{L2} $100.0\%$, $p=0.005$; \texttt{L4} $56.0\%$, $p=0.020$) and GC-balanced fakes. \textbf{c}, Exploratory non-local $5$--$30\,\mathrm{bp}$ rewiring comparing \texttt{L1 C20A} ($17\to 0$ G4 bp: uniform site~25 [$+5\,\mathrm{bp}$] $1.76\times 10^{-3}\to 1.90\times 10^{-2}$, $\Delta P = +0.0172$, $+978.5\%$; localized $x_{10}$ site~29 [$+9\,\mathrm{bp}$] $1.53\times 10^{-3}\to 8.77\times 10^{-3}$, $\Delta P = +0.00725$, $+475.0\%$) against \texttt{L2 C24A} ($42\to 23$ G4 bp: uniform site~2 $-70.6\%$; localized $x_{14}$ site~12 $-70.6\%$) and the $0.000\%$ uncoupled null.}
   \label{fig:figS2}
 \end{figure}
 
 \begin{table}[h!]
 \centering
-\caption{\textbf{Zero-refit out-of-sample exact eigenbasis KMS Davies--GKSL audit across six native $60\,\mathrm{bp}$ human \textit{CRY1} loci.} Sources: Supplementary Data~19--20 (\nolinkurl{cry1_validation/cry1_real_vs_fake_circuits.csv}, \nolinkurl{cry1_validation/cry1_external_signal_ablation_S0_S7.csv}; $N=200$ permutations per ensemble).}
+\caption{\textbf{Zero-refit out-of-sample exact Glauber KMS Davies--GKSL audit across six native $60\,\mathrm{bp}$ human \textit{CRY1} loci.} Sources: Supplementary Data~22--23 (\nolinkurl{cry1_validation/cry1_real_vs_fake_circuits.csv}, \nolinkurl{cry1_validation/cry1_external_signal_ablation_S0_S7.csv}; $N=200$ permutations per ensemble).}
 \label{tab:s7_cry1}
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lccccccccc@{}}
 \toprule
-Native \textit{CRY1} Locus & GC\% & G4 & Davies G4 & No-Bonus & GC-Bal Fake & Euler Dinuc & \texttt{S2a} Ori. & \texttt{S2d} Iso. & \texttt{S6} Earth \\
+Native \textit{CRY1} Locus & GC\% & G4 & Davies G4 & No-Bonus & Euler Dinuc & GC-Bal Fake & \texttt{S2a} Ori. & \texttt{S2d} Iso. & \texttt{S6} Earth \\
 ($60\,\mathrm{bp}$, rel.\ TSS) & & (bp) & Trap (\%) & G4 (\%) & (\% / $p$) & (\% / $p$) & ($+50\,\mu\mathrm{T}$) & ($50\,\mu\mathrm{T}$) & (vs.\ \texttt{S0}) \\
 \midrule
-\texttt{L1} Prox.\ Prom.\ G4 ($-475..-416$) & 76.7 & 17 & \textbf{49.24} & 45.97 & 0.78 / \textbf{0.0149} & 4.26 / \textbf{0.0398} & $+5.12\%$ & $+0.045\%$ & $+15.82\%$ \\
-\texttt{L2} Dist.\ Super-G4 ($-4925..-4866$) & 70.0 & 42 & \textbf{100.00} & 100.00 & 0.20 / \textbf{0.0050} & 68.73 / \textbf{0.0050} & $+10.82\%$ & $+0.095\%$ & $+22.13\%$ \\
+\texttt{L1} Prox.\ Prom.\ G4 ($-475..-416$) & 76.7 & 17 & \textbf{48.32} & 45.94 & 4.23 / 0.0547 & 0.78 / \textbf{0.0149} & $+5.02\%$ & $+0.044\%$ & $+15.72\%$ \\
+\texttt{L2} Dist.\ Super-G4 ($-4925..-4866$) & 70.0 & 42 & \textbf{100.00} & 100.00 & 68.56 / \textbf{0.0050} & 0.20 / \textbf{0.0050} & $+10.82\%$ & $+0.095\%$ & $+22.13\%$ \\
 \texttt{L3} Prom.\ E-box ($-2193..-2134$) & 46.7 & 0 & 0.00 & 0.00 & 0.00 / 1.000 & 0.00 / 1.000 & $0.00\%$ & $0.000\%$ & $+10.21\%$ \\
-\texttt{L4} Intron~1 G4 ($+7856..+7915$) & 63.3 & 18 & \textbf{56.09} & 55.82 & 0.20 / \textbf{0.0050} & 6.61 / \textbf{0.0199} & $+6.33\%$ & $+0.056\%$ & $+17.18\%$ \\
-\texttt{L5} Exon~7 FAD CDS ($+93813..+93872$) & 50.0 & 0 & 0.00 & 0.00 & 0.00 / 1.000 & 0.24 / 1.000 & $0.00\%$ & $0.000\%$ & $+10.20\%$ \\
+\texttt{L4} Intron~1 G4 ($+7856..+7915$) & 63.3 & 18 & \textbf{56.02} & 55.69 & 6.58 / \textbf{0.0199} & 0.20 / \textbf{0.0050} & $+6.32\%$ & $+0.056\%$ & $+17.17\%$ \\
+\texttt{L5} Exon~7 FAD CDS ($+93813..+93872$) & 50.0 & 0 & 0.00 & 0.00 & 0.24 / 1.000 & 0.00 / 1.000 & $0.00\%$ & $0.000\%$ & $+10.20\%$ \\
 \texttt{L6} Intron~1 AT Ctrl ($+12280..+12339$) & 21.7 & 0 & 0.00 & 0.00 & 0.00 / 1.000 & 0.00 / 1.000 & $0.00\%$ & $0.000\%$ & $+10.25\%$ \\
 \bottomrule
 \end{tabular}
 }
 \end{table}
 
-As summarized in Supplementary Table~\ref{tab:s7_cry1} and Supplementary Figure~\ref{fig:figS2}, all three native \textit{CRY1} G4 loci (\texttt{L1}, \texttt{L2}, \texttt{L4}) significantly outperform both strand-balanced GC-matched duplex fakes ($p = 0.0149$, $0.0050$, $0.0050$) and single-strand Eulerian dinucleotide shuffles ($p = 0.0398$, $0.0050$, $0.0199$) while retaining nearly identical G4 trapping when G4-specific transport bonuses are removed ($45.97\%$, $100.00\%$, $55.82\%$). Across \texttt{S0}--\texttt{S7d}, 3D isotropic averaging collapses geomagnetic shifts to $+0.045\%$--$+0.095\%$ (\texttt{S2d}), quiet $50\,\mathrm{nT}$ $S_{q}$ ripples remain $\le +0.0094\%$ (\texttt{S3}), solar neutrinos + SR/GR remain $+2.85\times 10^{-8}\%$ (\texttt{S5}), realistic finite missions yield $+0.99\%$--$+1.22\%$ ($1$-yr ISS \texttt{S7d}) and $+4.41\%$--$+6.38\%$ ($1{,}000$-d Mars \texttt{S7c}), and annualized ceilings reach $+88.94\%$--$+110.12\%$ (\texttt{S7a}) and $+144.89\%$--$+209.73\%$ (\texttt{S7b}). Note that the \textit{CRY1} circuit-breaker sites (\texttt{L1 C20A}, \texttt{L2 C24A}) were selected by maximum predicted trapping within the motif span, making those rewiring magnitudes exploratory predictions pending wet-lab Click-code-seq validation.
+As summarized in Supplementary Table~\ref{tab:s7_cry1} and Supplementary Figure~\ref{fig:figS2}, under synchronized Glauber Eq.~\eqref{eq:s_kms_dna}, \texttt{L2} ($p=0.0050$) and \texttt{L4} ($p=0.0199$) outperform single-strand Eulerian dinucleotide shuffles while \texttt{L1} is borderline ($p = 0.0547$, vs.\ GC-balanced $p = 0.0149$), and all three retain nearly identical G4 trapping when G4-specific transport bonuses are removed ($45.94\%$, $100.00\%$, $55.69\%$). Across \texttt{S0}--\texttt{S7d}, 3D isotropic averaging collapses geomagnetic shifts to $+0.044\%$--$+0.095\%$ (\texttt{S2d}), quiet $50\,\mathrm{nT}$ $S_{q}$ ripples remain $\le +0.0094\%$ (\texttt{S3}), solar neutrinos + SR/GR remain $+2.85\times 10^{-8}\%$ (\texttt{S5}), finite missions yield $+0.99\%$--$+1.22\%$ ($1$-yr ISS \texttt{S7d}) and $+4.41\%$--$+6.38\%$ ($1{,}000$-d Mars \texttt{S7c}), and annualized ceilings reach $+88.73\%$--$+110.12\%$ (\texttt{S7a}) and $+144.89\%$--$+209.73\%$ (\texttt{S7b}). All \textit{CRY1} circuit-breaker sites (\texttt{L1 C20A}, \texttt{L2 C24A}) were selected by maximum predicted trapping within the motif span and represent exploratory predictions pending wet-lab validation.
 
 \clearpage
-\section{Independent Human HAP1 Chromosome~22 8-oxoG-seq Benchmark (\texttt{GSE272366}) and Supplementary Data Index}
+\section{Multi-Chromosome Human HAP1 8-oxoG-seq Benchmark (\texttt{GSE272366}) and Supplementary Data Index}
 \label{sec:supp_s6}
 
-Supplementary Table~\ref{tab:s8_gse272366} compiles the full chromosome-22 context audit (replicating directional $5'$-GG oxidation polarity and An et al.'s~\citep{an2021nar} cellular G4 motif oxidation depletion) together with exact $95\%$ paired-bootstrap confidence intervals and Wilcoxon $p$-values for all 8 models across all 4 matched cohorts in human HAP1 Click-code-seq (\texttt{GSE272366}~\citep{takhaveev2026natchembio}; Supplementary Data~17--18). Supplementary Table~\ref{tab:s9_index} indexes all 21 curated Supplementary Data files bundled in the consolidated workbook (\nolinkurl{Supplementary_Data_All_Tables.xlsx}, $1{,}023$ data rows, zero cell formulas).
+Supplementary Table~\ref{tab:s8_gse272366} summarizes the three-chromosome context audit (G4 motif depletion across \texttt{chr22}, \texttt{chr21}, \texttt{chr20}, and pooled calls, alongside chromosome-heterogeneous $5'$-GG polarity) together with key repeat-stratified and supervised positional sequence-model comparisons on discovery \texttt{chr22} and pooled unseen \texttt{chr21+chr20}. Complete 12-model discrimination metrics across all 4 chromosome splits $\times$ 5 cohorts ($240$ rows), 6 repeat/density strata ($864$ rows), and overlap-free $1\,\mathrm{Mb}$ CV / cross-chromosome transfer evaluations ($40$ rows) are provided in Supplementary Data~18--21. Supplementary Table~\ref{tab:s9_index} indexes all 24 curated Supplementary Data files bundled in \nolinkurl{Supplementary_Data_All_Tables.xlsx} ($2{,}157$ CSV data rows, 24 data sheets + Index, zero cell formulas, explicit \texttt{"inf"} strings where applicable).
 
 \begin{table}[h!]
 \centering
-\caption{\textbf{Full chromosome-22 context audit and zero-refit 8-model paired-bootstrap discrimination on human HAP1 8-oxoG-seq (\texttt{GSE272366}).} Sources: Supplementary Data~17--18 (\nolinkurl{data/m6_human_8oxog_gse272366_context.csv}, \nolinkurl{data/m6_human_8oxog_model_discrimination.csv}).}
+\caption{\textbf{Multi-chromosome \texttt{GSE272366} context audit, repeat-stratified transport comparison, and supervised positional sequence-model transfer.} Sources: Supplementary Data~18--21 (\nolinkurl{data/m6_human_8oxog_gse272366_context.csv}, \nolinkurl{m6_human_8oxog_model_discrimination.csv}, \nolinkurl{m6_human_8oxog_stratified_analysis.csv}, \nolinkurl{m6_human_8oxog_sequence_cv_and_transfer.csv}). Direct readers to Supplementary Data~19 for all 4 splits $\times$ 5 cohorts.}
 \label{tab:s8_gse272366}
 \scriptsize
-\setlength{\tabcolsep}{2.3pt}
+\setlength{\tabcolsep}{2.2pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
-\multicolumn{8}{@{}l}{\textbf{Panel A: Chromosome-22 Context Audit ($525{,}796$ Ref-G/C Calls; $5'$-GG Polarity \& Cellular G4 Depletion)}} \\
+\multicolumn{8}{@{}l}{\textbf{Panel A: Three-Chromosome Context Audit ($1{,}738{,}889$ Unique Ref-G Calls; G4 Motif Depletion \& $5'$-GG Polarity)}} \\
 \midrule
-Stratum & Valid Sites & G4 Sites & G4 \% & G4 OR ($p$) & $5'$-GG / $3'$-GG & $5'$-GG OR & Fisher $p$ \\
+Chromosome / Stratum & Valid Sites & G4 Sites & G4 \% & G4 OR ($p$) & $(\mathrm{GT})_{n}$ \% & $5'$-GG OR & Fisher $p$ \\
 \midrule
-$\ge 2/3$ Replicates & 20{,}096 & 87 & 0.433\% & 0.369 ($8.02{\times}10^{-17}$) & 4{,}146 / 2{,}449 ($1.693\times$) & \textbf{1.726} & $1.69{\times}10^{-60}$ \\
-$3/3$ Replicates & 1{,}388 & 2 & 0.144\% & 0.122 ($4.34{\times}10^{-5}$) & 150 / 146 ($1.027\times$) & 1.047 & $0.723$ \\
-Same-5-kb Unhit BG & 20{,}096 & 234 & 1.164\% & 1.000 (ref.) & 4{,}218 / 4{,}300 ($0.981\times$) & 1.000 (ref.) & 1.000 \\
+\texttt{chr22} $\ge 2/3$ / $3/3$ & 20{,}096 / 1{,}388 & 96 / 2 & 0.478 / 0.144 & 0.368 ($1.4{\times}10^{-18}$) / 0.111 ($1.0{\times}10^{-5}$) & 18.1 / 69.6 & 1.690 / 1.026 & $5.7{\times}10^{-56}$ / 0.859 \\
+\texttt{chr21} $\ge 2/3$ / $3/3$ & 15{,}801 / 1{,}278 & 36 / 1 & 0.228 / 0.078 & 0.303 ($2.0{\times}10^{-11}$) / 0.104 ($2.3{\times}10^{-3}$) & 19.1 / 62.4 & 1.061 / 0.438 & 0.122 / $5.5{\times}10^{-9}$ \\
+\texttt{chr20} $\ge 2/3$ / $3/3$ & 26{,}612 / 1{,}077 & 90 / 1 & 0.338 / 0.093 & 0.431 ($5.7{\times}10^{-12}$) / 0.118 ($5.8{\times}10^{-3}$) & 8.7 / 41.4 & 1.736 / 1.437 & $2.6{\times}10^{-79}$ / $3.7{\times}10^{-3}$ \\
+\textbf{Pooled} $\ge 2/3$ / $3/3$ & 62{,}509 / 3{,}743 & 222 / 4 & 0.355 / 0.107 & \textbf{0.377} ($1.0{\times}10^{-38}$) / \textbf{0.113} ($1.4{\times}10^{-10}$) & 14.3 / 59.0 & 1.518 / 0.915 & $1.8{\times}10^{-107}$ / 0.220 \\
 \midrule
-\multicolumn{8}{@{}l}{\textbf{Panel B: Cohort 2 ($3/3$ Replicates | Exact 3-mer + Exact 41-bp GC + Same 5-kb Bin; $1{,}375$ Cases / $6{,}652$ Controls)}} \\
+\multicolumn{8}{@{}l}{\textbf{Panel B: Repeat Stratification on Primary \texttt{3/3 3-mer+GC} ($5\,\mathrm{kb}$ Block-Bootstrap $95\%$ CIs; $10{,}000$ Draws)}} \\
 \midrule
-Model & Conc.\ $C$ & $95\%$ CI & Wilcoxon $p$ & Pooled AUROC & $\Delta C$ (Davies$-$M) & $\Delta C$ $95\%$ CI & Boot $p$ \\
+Split / Stratum & $n_{\mathrm{cases}}$ ($5\,\mathrm{kb}$ bins) & \texttt{Davies\_GKSL} & \texttt{ClassHop\_NN} & \texttt{RateNorm} & \texttt{GT\_Strand} & $\Delta$(Davies$-$NN) & $\Delta$(Davies$-$RateNorm) \\
 \midrule
-\texttt{Davies\_GKSL} & \textbf{0.5884} & $[0.5717, 0.6049]$ & $1.40{\times}10^{-31}$ & 0.5763 & $0.0000$ & (ref.) & --- \\
-\texttt{Davies\_UnifK} & 0.5849 & $[0.5681, 0.6014]$ & $1.09{\times}10^{-29}$ & 0.5738 & $+0.0035$ & $[+0.0015, +0.0057]$ & $0.0008$ \\
-\texttt{RateNorm} & 0.5643 & $[0.5473, 0.5813]$ & $1.73{\times}10^{-14}$ & 0.5380 & $+0.0241$ & $[+0.0015, +0.0465]$ & $0.0376$ \\
-\texttt{Boltzmann\_Eq} & 0.5456 & $[0.5281, 0.5633]$ & $9.04{\times}10^{-9}$ & 0.5461 & $+0.0428$ & $[+0.0188, +0.0662]$ & $0.0008$ \\
-\texttt{Legacy\_HakenStrobl\_v1} & 0.5323 & $[0.5147, 0.5502]$ & $3.76{\times}10^{-7}$ & 0.5296 & $+0.0561$ & $[+0.0324, +0.0793]$ & $<10^{-4}$ \\
-\texttt{ClassHop\_NN} & 0.5263 & $[0.5097, 0.5434]$ & $6.49{\times}10^{-6}$ & 0.5306 & $+0.0621$ & $[+0.0415, +0.0829]$ & $<10^{-4}$ \\
-\texttt{ClassHop\_SE} & 0.4964 & $[0.4786, 0.5139]$ & $0.180$ & 0.4942 & $+0.0920$ & $[+0.0735, +0.1108]$ & $<10^{-4}$ \\
-\texttt{Flank\_NoGG} & 0.4740 & $[0.4578, 0.4902]$ & $1.37{\times}10^{-3}$ & 0.4859 & $+0.1144$ & $[+0.0930, +0.1348]$ & $<10^{-4}$ \\
+\texttt{chr22} All & 1{,}375 (504) & 0.5912 & 0.5278 & 0.5645 & 0.7065 & $+0.0634^{*}$ & $+0.0267$ \\
+\texttt{chr22} $(\mathrm{GT})_{n}$ Repeat & 962 (127) & 0.5944 & 0.5018 & 0.5877 & 0.7691 & $+0.0926^{*}$ & $+0.0067$ \\
+\texttt{chr22} Non-Repetitive & 377 (362) & 0.5758 & \textbf{0.5994} & 0.5047 & 0.5481 & $-0.0236$ & $+0.0710^{*}$ \\
+Unseen \texttt{chr21+20} All & 2{,}336 (1{,}020) & 0.5897 & 0.5370 & 0.5515 & 0.6814 & $+0.0527^{*}$ & $+0.0382^{*}$ \\
+Unseen \texttt{chr21+20} $(\mathrm{GT})_{n}$ & 1{,}242 (238) & 0.6241 & 0.5290 & 0.5852 & 0.8143 & $+0.0951^{*}$ & $+0.0390^{*}$ \\
+Unseen \texttt{chr21+20} Non-Rep & 850 (754) & 0.5568 & \textbf{0.5737} & 0.5036 & 0.5312 & $-0.0169$ & $+0.0532^{*}$ \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{Panel C: Overlap-Free $1\,\mathrm{Mb}$ 5-Fold CV (\texttt{chr22}) \& Frozen Cross-Chromosome Transfer (\texttt{chr22}$\to$\texttt{chr21+20})}} \\
+\midrule
+Evaluation / Cohort (Stratum) & $n_{\mathrm{cases}}$ ($5\,\mathrm{kb}$ bins) & Zero-Refit Davies & Base+Dinuc & Pos.-Only (164p) & Pos.+log(Davies) & Added $\Delta C$ [$95\%$ CI] & Tail Frac. \\
+\midrule
+\texttt{chr22} 1 Mb CV / 3/3 3-mer+GC (All) & 1{,}375 (504) & 0.5912 & 0.7214 & 0.8054 & 0.8084 & $+0.0030$ [$-0.0016, +0.0078$] & 0.2148 \\
+\texttt{chr22} 1 Mb CV / 3/3 3-mer+GC (NonRep) & 377 (362) & 0.5758 & 0.5953 & 0.7865 & 0.7894 & $+0.0030$ [$-0.0037, +0.0095$] & 0.3604 \\
+Transfer \texttt{chr21+20} / 3/3 3-mer+GC (All) & 2{,}336 (1{,}020) & 0.5897 & 0.6919 & 0.7837 & 0.7869 & $+0.0032$ [$-0.0005, +0.0072$] & 0.1008 \\
+Transfer \texttt{chr21+20} / 3/3 3-mer+GC (NonRep) & 850 (754) & 0.5568 & 0.5618 & 0.6774 & 0.6805 & $+0.0032$ [$-0.0046, +0.0109$] & 0.4212 \\
+Transfer \texttt{chr21+20} / $\ge 2/3$ 3-mer+GC (All) & 5{,}909 (4{,}318) & 0.5518 & 0.6115 & 0.7250 & 0.7287 & $+0.0037$ [$+0.0005, +0.0069$] & 0.0228 \\
+Transfer \texttt{chr21+20} / $\ge 2/3$ 3-mer+GC (NonRep) & 4{,}758 (4{,}011) & 0.5434 & 0.5753 & 0.7315 & 0.7333 & $+0.0018$ [$-0.0016, +0.0052$] & 0.3302 \\
+Transfer \texttt{chr21+20} / Exact G+T (All) & 1{,}477 (606) & 0.5239 & 0.5180 & 0.7354 & 0.7323 & $-0.0031$ [$-0.0110, +0.0048$] & 0.4268 \\
 \bottomrule
 \end{tabular}
 }
@@ -414,36 +448,39 @@ Model & Conc.\ $C$ & $95\%$ CI & Wilcoxon $p$ & Pooled AUROC & $\Delta C$ (Davie
 
 \begin{table}[h!]
 \centering
-\caption{\textbf{Complete 21-table Supplementary Data index bundled in \nolinkurl{Supplementary_Data_All_Tables.xlsx} ($1{,}023$ total data rows, zero formulas).}}
+\caption{\textbf{Complete 24-table Supplementary Data index bundled in \nolinkurl{Supplementary_Data_All_Tables.xlsx} ($2{,}157$ CSV data rows, 24 data sheets + Index, zero formulas, explicit \texttt{"inf"} strings).}}
 \label{tab:s9_index}
 \scriptsize
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{2.8pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}clcl@{}}
 \toprule
 SD \# & Repository CSV Path & Rows & Scientific Content \\
 \midrule
-1 & \nolinkurl{data/m1_oqs_gksl_audit.csv} & 8 & Tier~1 Davies--GKSL, $t_{1/3}$, Choi PPT $t_{\mathrm{PPT}}$, Eckart \& ZPE KIEs \\
+1 & \nolinkurl{data/m1_oqs_gksl_audit.csv} & 8 & Tier~1 Davies--GKSL, $t_{1/3}$, Choi PPT $t_{\mathrm{PPT}}$ (Brent), Eckart \& ZPE KIEs \\
 2 & \nolinkurl{data/m2_polb_active_site_regimes.csv} & 3 & Absorbing-chain $\POLB$ active-site regimes \& 1-pass error \\
-3 & \nolinkurl{data/m2_kie_microtiming_phase_curve.csv} & 50 & Co-varied vs.\ fixed-$k_{\mathrm{off}}$ $\POLB$ KIE microtiming curves \\
-4 & \nolinkurl{data/m2_viscosity_solvent_control.csv} & 12 & $\mathrm{D_{2}O}$ viscosity ($\eta=1.23$) \& iso-viscous $\mathrm{H_{2}O}$ viscogen controls \\
-5 & \nolinkurl{data/m2_polb_microtiming_phase_grid.csv} & 56 & $(N_{\BER}, r_{\mathrm{le}})$ nested neuronal rate-budget phase grid \\
-6 & \nolinkurl{data/m3_circadian_decomposition.csv} & 6 & Factorial age-90 decomposition (capacity vs.\ phase/amplitude) \\
-7 & \nolinkurl{data/m3_aging_trajectories.csv} & 91 & $0$--$90\,\mathrm{yr}$ trajectories with Ganz et al.\ intercepts \& CIs \\
-8 & \nolinkurl{data/m3_experimental_falsification_power.csv} & 5 & Ideal \& assay-adjusted two-arm duplex-sequencing power \\
-9 & \nolinkurl{data/m4_spohn_entropy_trajectory.csv} & 80 & Spohn $\sigma(t)$ and $D(\rho(t)\|\rho_{\mathrm{Gibbs}})$ from $1\,\mathrm{fs}$ to $10\,\mathrm{ms}$ \\
-10 & \nolinkurl{data/m4_geomagnetic_ciss_coupling.csv} & 12 & 12D $^{14}\mathrm{N}$ CISS oriented, $P_{\mathrm{S}}$, 3D isotropic, LEO \& nulls \\
-11 & \nolinkurl{data/m4_environment_timeflow_budget.csv} & 5 & Absorbed-dose 5-env sSNV, separate $\mathrm{ID8}$ \& mission budgets \\
-12 & \nolinkurl{data/m5_human_dna_circuits_real_vs_fake.csv} & 4 & Four-locus KMS circuits, no-bonus ablation \& permutation nulls \\
-13 & \nolinkurl{data/m5_external_signal_ablation_matrix.csv} & 120 & 20-condition (\texttt{S0}--\texttt{S7d}) external-signal ablation matrix \\
-14 & \nolinkurl{data/m5_circuit_breaker_nonlocal_rewiring.csv} & 120 & \textit{MYC} \texttt{G29T} localized \& uniform $5$--$30\,\mathrm{bp}$ rewiring \\
-15 & \nolinkurl{data/m5_ecoli_ltee_neutral_validation.csv} & 5 & Five-stratum \textit{E.~coli} REL606 LTEE empirical audit \\
-16 & \nolinkurl{data/m5_ecoli_ltee_model_comparison.csv} & 5 & Five-model head-to-head LTEE discrimination table \\
-17 & \nolinkurl{data/m6_human_8oxog_gse272366_context.csv} & 3 & Human HAP1 \texttt{chr22} \texttt{GSE272366} $5'$-GG polarity \& G4 depletion \\
-18 & \nolinkurl{data/m6_human_8oxog_model_discrimination.csv} & 32 & 8-model $\times$ 4-cohort zero-refit \texttt{GSE272366} discrimination \\
-19 & \nolinkurl{cry1_validation/cry1_real_vs_fake_circuits.csv} & 6 & Zero-refit human \textit{CRY1} 6-locus KMS circuits \& nulls \\
-20 & \nolinkurl{cry1_validation/cry1_external_signal_ablation_S0_S7.csv} & 160 & Human \textit{CRY1} 20-condition (\texttt{S0}--\texttt{S7d}) ablation matrix \\
-21 & \nolinkurl{cry1_validation/cry1_circuit_breaker_rewiring.csv} & 240 & Human \textit{CRY1} \texttt{L1 C20A} \& \texttt{L2 C24A} non-local rewiring \\
+3 & \nolinkurl{data/m2_polb_encounter_vs_renewal_sensitivity.csv} & 12 & Per-fresh-encounter vs.\ completed-repair renewal ($q\in\{0.25,0.75\}, s\in[0.1,1]$) \\
+4 & \nolinkurl{data/m2_kie_microtiming_phase_curve.csv} & 50 & Co-varied vs.\ fixed-$k_{\mathrm{off}}$ $\POLB$ KIE microtiming curves \\
+5 & \nolinkurl{data/m2_viscosity_solvent_control.csv} & 12 & $\mathrm{D_{2}O}$ viscosity ($\eta=1.23$) \& iso-viscous $\mathrm{H_{2}O}$ viscogen controls \\
+6 & \nolinkurl{data/m2_polb_microtiming_phase_grid.csv} & 56 & $(N_{\BER}, r_{\mathrm{le}})$ per-encounter neuronal rate-budget phase grid \\
+7 & \nolinkurl{data/m3_circadian_decomposition.csv} & 6 & Factorial age-90 decomposition (capacity vs.\ phase/amplitude) \\
+8 & \nolinkurl{data/m3_aging_trajectories.csv} & 91 & $0$--$90\,\mathrm{yr}$ trajectories with Ganz et al.\ fixed-intercept bands \\
+9 & \nolinkurl{data/m3_experimental_falsification_power.csv} & 5 & Ideal \& assay-adjusted two-arm duplex-sequencing power \\
+10 & \nolinkurl{data/m4_spohn_entropy_trajectory.csv} & 80 & Spohn $\sigma(t)$ and $D(\rho(t)\|\rho_{\mathrm{Gibbs}})$ from $1\,\mathrm{fs}$ to $10\,\mathrm{ms}$ \\
+11 & \nolinkurl{data/m4_geomagnetic_ciss_coupling.csv} & 13 & 12D $^{14}\mathrm{N}$ CISS oriented, $P_{\mathrm{S}}$, 3D isotropic ($S_{q}$ split), LEO \& nulls \\
+12 & \nolinkurl{data/m4_environment_timeflow_budget.csv} & 5 & Absorbed-dose 5-env sSNV, separate $\mathrm{ID8}$ \& mission budgets \\
+13 & \nolinkurl{data/m5_human_dna_circuits_real_vs_fake.csv} & 4 & Four-locus Glauber KMS circuits, no-bonus ablation \& permutation nulls \\
+14 & \nolinkurl{data/m5_external_signal_ablation_matrix.csv} & 120 & 20-condition (\texttt{S0}--\texttt{S7d}) external-signal ablation matrix \\
+15 & \nolinkurl{data/m5_circuit_breaker_nonlocal_rewiring.csv} & 120 & \textit{MYC} \texttt{G29T} localized \& uniform $5$--$30\,\mathrm{bp}$ rewiring \\
+16 & \nolinkurl{data/m5_ecoli_ltee_neutral_validation.csv} & 5 & Five-stratum \textit{E.~coli} REL606 LTEE empirical audit (Glauber) \\
+17 & \nolinkurl{data/m5_ecoli_ltee_model_comparison.csv} & 5 & Five-model head-to-head LTEE discrimination table \\
+18 & \nolinkurl{data/m6_human_8oxog_gse272366_context.csv} & 12 & Multi-chromosome (\texttt{chr22/21/20}/pooled) G4 depletion \& $5'$-GG polarity \\
+19 & \nolinkurl{data/m6_human_8oxog_model_discrimination.csv} & 240 & 12-model $\times$ 5-cohort $\times$ 4-split \texttt{GSE272366} ($5\,\mathrm{kb}$ block + region-wt) \\
+20 & \nolinkurl{data/m6_human_8oxog_stratified_analysis.csv} & 864 & 6 repeat/density strata $\times$ 4 splits $\times$ 3 cohorts $\times$ 12 models \\
+21 & \nolinkurl{data/m6_human_8oxog_sequence_cv_and_transfer.csv} & 40 & Overlap-free $1\,\mathrm{Mb}$ 5-fold CV \& frozen \texttt{chr22}$\to$\texttt{chr21/20} transfer \\
+22 & \nolinkurl{cry1_validation/cry1_real_vs_fake_circuits.csv} & 6 & Zero-refit human \textit{CRY1} 6-locus Glauber KMS circuits \& nulls \\
+23 & \nolinkurl{cry1_validation/cry1_external_signal_ablation_S0_S7.csv} & 160 & Human \textit{CRY1} 20-condition (\texttt{S0}--\texttt{S7d}) ablation matrix \\
+24 & \nolinkurl{cry1_validation/cry1_circuit_breaker_rewiring.csv} & 240 & Human \textit{CRY1} \texttt{L1 C20A} \& \texttt{L2 C24A} non-local rewiring \\
 \bottomrule
 \end{tabular}
 }

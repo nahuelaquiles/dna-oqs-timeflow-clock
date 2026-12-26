@@ -292,22 +292,26 @@ def solve_gksl_hole_transport(
     gamma_bath: float = 1.0e11,
     g4_bonus: bool = True,
     uniform_g_ktrap: bool = False,
-    band_width: int | None = None,  # kept for backward signature compatibility (exact eigenbasis needs no truncation)
+    bath_law: str = "glauber",       # "glauber" (primary Eq. S4), "metropolis" (v2.0 ablation), or "no_bath"
+    band_width: int | None = None,   # kept for backward signature compatibility (exact eigenbasis needs no truncation)
     check_psd: bool = False,
 ):
     """
-    PRIMARY ENGINE (v2.0.0): Thermodynamically consistent eigenbasis Davies-GKSL
+    PRIMARY ENGINE (v3.0.0): Thermodynamically consistent eigenbasis Davies-GKSL
     hole-transport master equation obeying exact KMS detailed balance at T = 310.15 K.
 
     Physical derivation:
       1. Diagonalize the L-site tight-binding Hamiltonian H_CT = U diag(E) U^T.
       2. Site-local harmonic phonon coupling yields secular eigenstate transition rates
-             W_{b <- a} = gamma_bath * O_{ba} * exp(-max(0, E_b - E_a) / k_B T),
+         obeying the Glauber detailed-balance law (Eq. S4):
+             W_{b <- a} = gamma_bath * O_{ba} / (1 + exp((E_b - E_a) / k_B T)),
          where O_{ba} = sum_i |U_{ib}|^2 |U_{ia}|^2 is the site-local Franck-Condon
          overlap between delocalized/Anderson-localized eigenstates a and b.
-         Notice W_{b<-a} / W_{a<-b} = exp(-(E_b - E_a)/k_B T) satisfies KMS detailed
-         balance identically (eliminating the unphysical T -> infinity flattening of
-         site-local Haken-Strobl dephasing!).
+         Ablation options `bath_law="metropolis"` (W = gamma_bath * O * exp(-max(0, dE)/kBT))
+         and `bath_law="no_bath"` (W = 0, retaining eigenstate projection + trapping)
+         are supported explicitly. Both Glauber and Metropolis satisfy KMS detailed
+         balance W_{b<-a} / W_{a<-b} = exp(-(E_b - E_a)/k_B T) identically, differing
+         by a factor of 1/2 at dE = 0.
       3. Eigenstate water-trapping sink rates: kappa_a = sum_i k_trap[i] * |U_{ia}|^2.
       4. Solve the exact Laplace-integrated eigenstate balance equation:
              (W - diag(kappa) - diag(out_rate)) R_eig = -p0_eig,
@@ -343,6 +347,7 @@ def solve_gksl_hole_transport(
             "min_eig_norm": float(np.min(R_diag) / max(1e-30, float(np.sum(R_diag)))),
             "herm_err": 0.0,
             "mean_residence_ns": float(np.sum(R_diag)) * 1e9,
+            "bath_law": "uncoupled",
             "solver": "Uncoupled_Null",
         }
 
@@ -361,7 +366,14 @@ def solve_gksl_hole_transport(
 
     # Exact KMS transition matrix W[b, a] = rate from a -> b
     dE = evals[:, None] - evals[None, :]  # dE[b, a] = E_b - E_a
-    W = gamma_bath * O * np.exp(-np.maximum(0.0, dE) / KBT_EV)
+    if bath_law == "glauber":
+        W = gamma_bath * O / (1.0 + np.exp(np.clip(dE / KBT_EV, -700.0, 700.0)))
+    elif bath_law == "metropolis":
+        W = gamma_bath * O * np.exp(-np.maximum(0.0, dE) / KBT_EV)
+    elif bath_law == "no_bath":
+        W = np.zeros((L, L), dtype=float)
+    else:
+        raise ValueError(f"Unknown bath_law: {bath_law}")
     np.fill_diagonal(W, 0.0)
 
     # Eigenstate trapping rates kappa_a = sum_i k_trap[i] * |U_{ia}|^2
@@ -393,8 +405,30 @@ def solve_gksl_hole_transport(
         "min_eig_norm": min_eig_norm,
         "herm_err": herm_err,
         "mean_residence_ns": mean_residence_ns,
-        "solver": "Davies_GKSL_KMS",
+        "bath_law": bath_law,
+        "solver": f"Davies_GKSL_{bath_law}",
     }
+
+
+def solve_fullH_gibbs_trapping(seq: str, g4_bonus: bool = True, uniform_g_ktrap: bool = False):
+    """Coupled-Hamiltonian thermal Gibbs state projected to sites and weighted by trapping."""
+    L = len(seq)
+    eps, t_nn, k_trap, _, g4_mask = build_duplex_tb_params(
+        seq, g4_bonus=g4_bonus, uniform_g_ktrap=uniform_g_ktrap
+    )
+    H_CT = np.diag(eps)
+    if L > 1:
+        idx = np.arange(L - 1)
+        H_CT[idx, idx + 1] = t_nn
+        H_CT[idx + 1, idx] = t_nn
+    evals, U = np.linalg.eigh(H_CT)
+    U2 = U * U
+    p_eig = np.exp(-(evals - np.min(evals)) / KBT_EV)
+    p_eig = p_eig / np.sum(p_eig)
+    p_site = U2 @ p_eig
+    w = k_trap * p_site
+    P_trap = w / np.sum(w)
+    return {"P_trap": P_trap, "g4_mask": g4_mask, "k_trap": k_trap, "eps": eps}
 
 
 def solve_classical_kms_hopping(
@@ -405,7 +439,7 @@ def solve_classical_kms_hopping(
     g4_bonus: bool = True,
     uniform_g_ktrap: bool = False,
 ):
-    """Classical Pauli nearest-neighbor KMS hopping comparator (optional Giese A-bridge superexchange)."""
+    """Detailed-balance nearest-neighbor hopping comparator (optional Giese A-bridge superexchange)."""
     L = len(seq)
     eps, t_nn, k_trap, purine, g4_mask = build_duplex_tb_params(
         seq, g4_bonus=g4_bonus, uniform_g_ktrap=uniform_g_ktrap
@@ -1471,7 +1505,7 @@ def main():
     master["passed_count"] = f"{n_pass}/{n_tot}"
 
     hm = master["headline_metrics"]
-    hm["m5_solver"] = "Davies_GKSL_KMS_310.15K"
+    hm["m5_solver"] = "Davies_GKSL_Glauber_EqS4_310.15K"
     hm["m5_gksl_max_prob_sum_err"] = max_prob_sum_err
     hm["m5_gksl_min_eig_norm"] = min_eig_all
     hm["m5_gksl_max_rc_symmetry_err"] = max_rc_sym_err

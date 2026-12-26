@@ -35,6 +35,7 @@ REQUIRED_DATA_CSVS = [
     "m2_polb_active_site_regimes.csv",
     "m2_viscosity_solvent_control.csv",
     "m2_polb_microtiming_phase_grid.csv",
+    "m2_polb_encounter_vs_renewal_sensitivity.csv",
     "m3_circadian_decomposition.csv",
     "m3_aging_trajectories.csv",
     "m3_experimental_falsification_power.csv",
@@ -48,6 +49,8 @@ REQUIRED_DATA_CSVS = [
     "m5_ecoli_ltee_model_comparison.csv",
     "m6_human_8oxog_gse272366_context.csv",
     "m6_human_8oxog_model_discrimination.csv",
+    "m6_human_8oxog_stratified_analysis.csv",
+    "m6_human_8oxog_sequence_cv_and_transfer.csv",
 ]
 
 REQUIRED_CRY1_CSVS = [
@@ -129,8 +132,8 @@ def verify_outputs(root: Path, check_figures: bool = True) -> list[str]:
     else:
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
         checks = summary.get("checks", {})
-        if len(checks) != 21:
-            errors.append(f"Expected 21 certification checks, found {len(checks)}")
+        if len(checks) != 22:
+            errors.append(f"Expected 22 certification checks, found {len(checks)}")
         for k, v in sorted(checks.items()):
             passed = bool(v.get("passed", False)) if isinstance(v, dict) else bool(v)
             if not passed:
@@ -205,7 +208,7 @@ def compare_csvs(root: Path, ref_root: Path, rtol: float = 1e-9, atol: float = 1
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify dna-oqs-timeflow-clock v2.0.0 reproducibility.")
+    parser = argparse.ArgumentParser(description="Verify dna-oqs-timeflow-clock v3.0.0 reproducibility.")
     parser.add_argument("--root", type=Path, default=REPO_ROOT, help="Repository root containing inputs/")
     parser.add_argument("--out-dir", type=Path, default=None, help="Output root directory (defaults to --root)")
     parser.add_argument("--inputs-only", action="store_true", help="Only verify SHA-256 input hashes")
@@ -222,7 +225,7 @@ def main() -> int:
             for e in errors:
                 print(f"[FAIL] {e}", file=sys.stderr)
             return 1
-        print("[OK] All 18 offline input SHA-256 checksums verified.")
+        print("[OK] All 19 offline input SHA-256 checksums verified.")
         return 0
 
     errors.extend(verify_outputs(out_root, check_figures=not args.no_figures))
@@ -235,9 +238,9 @@ def main() -> int:
         return 1
 
     print(
-        "[OK] Reproducibility verification PASSED (v2.0.0): "
+        "[OK] Reproducibility verification PASSED (v3.0.0): "
         f"{len(REQUIRED_DATA_CSVS) + len(REQUIRED_CRY1_CSVS)} CSV tables, "
-        "21/21 internal certification checks, CRY1 exact Davies-GKSL & RC-symmetry checks"
+        "22/22 internal certification checks, CRY1 exact Glauber Davies-GKSL & RC-symmetry checks"
         + (f", and {len(REQUIRED_FIGURES)} publication figures (PNG+SVG)." if not args.no_figures else ".")
     )
     return 0

@@ -1,5 +1,5 @@
 # MANUALLY WRITTEN
-# Deterministic GNU Make pipeline for dna-oqs-timeflow-clock (v2.0.0)
+# Deterministic GNU Make pipeline for dna-oqs-timeflow-clock (v3.0.0)
 .DELETE_ON_ERROR:
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
@@ -8,11 +8,15 @@ PYTHON ?= python3
 export PYTHONHASHSEED := 0
 export SOURCE_DATE_EPOCH := 0
 export MPLBACKEND := Agg
+export OPENBLAS_NUM_THREADS := 1
+export OMP_NUM_THREADS := 1
+export MKL_NUM_THREADS := 1
 
 DATA_M1_M4 := \
 	data/m1_oqs_gksl_audit.csv \
 	data/m2_kie_microtiming_phase_curve.csv \
 	data/m2_polb_active_site_regimes.csv \
+	data/m2_polb_encounter_vs_renewal_sensitivity.csv \
 	data/m2_viscosity_solvent_control.csv \
 	data/m2_polb_microtiming_phase_grid.csv \
 	data/m3_circadian_decomposition.csv \
@@ -33,6 +37,8 @@ DATA_M5 := \
 DATA_M6 := \
 	data/m6_human_8oxog_gse272366_context.csv \
 	data/m6_human_8oxog_model_discrimination.csv \
+	data/m6_human_8oxog_stratified_analysis.csv \
+	data/m6_human_8oxog_sequence_cv_and_transfer.csv \
 	data/m6_plot_cache.json \
 	data/polb_oqs_master_summary.json
 
@@ -67,7 +73,8 @@ INPUT_M5 := \
 
 INPUT_M6 := \
 	inputs/manifest.json \
-	inputs/gse272366_chr22_benchmark.npz
+	inputs/gse272366_chr22_benchmark.npz \
+	inputs/gse272366_chr21_chr20_unseen_benchmark.npz
 
 INPUT_CRY1 := \
 	inputs/manifest.json \
@@ -77,12 +84,12 @@ INPUT_CRY1 := \
 
 .PHONY: all help verify-integrity data cry1 figures verify clean
 
-all: verify-integrity data cry1 figures verify ## Run full end-to-end v2.0.0 pipeline and verification
+all: verify-integrity data cry1 figures verify ## Run full end-to-end v3.0.0 pipeline and verification
 
 help: ## Show available Make targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' "$(MAKEFILE_LIST)" | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-18s %s\n", $$1, $$2}'
 
-verify-integrity: ## Verify SHA-256 checksums of all 18 bundled offline inputs
+verify-integrity: ## Verify SHA-256 checksums of all 19 bundled offline inputs
 	@"$(PYTHON)" scripts/verify_reproducibility.py --inputs-only
 
 $(DATA_M1_M4) &: scripts/run_polb_oqs_aging_pipeline.py
@@ -94,7 +101,7 @@ $(DATA_M5) &: scripts/run_dna_circuit_and_ltee_module5.py $(DATA_M1_M4) $(INPUT_
 $(DATA_M6) &: scripts/run_human_8oxog_benchmark.py $(DATA_M5) $(INPUT_M6)
 	@"$(PYTHON)" -u scripts/run_human_8oxog_benchmark.py
 
-data: $(DATA_M6) ## Run Modules 1-6 physics, aging, circuit, LTEE, and human GSE272366 pipelines
+data: $(DATA_M6) ## Run Modules 1-6 physics, aging, circuit, LTEE, and multi-chromosome GSE272366 pipelines
 
 $(DATA_CRY1) &: cry1_validation/run_cry1_full_test.py $(DATA_M5) $(INPUT_CRY1)
 	@"$(PYTHON)" -u cry1_validation/run_cry1_full_test.py
